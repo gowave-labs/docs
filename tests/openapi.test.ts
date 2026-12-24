@@ -8,6 +8,39 @@ import {
 } from '../src/lib/openapi';
 
 describe('API reference', () => {
+	test('distinguishes login, scoped API tokens and administrator sessions', () => {
+		const groups = groupOperations(document);
+		const operations = groups.flatMap((group) => group.operations);
+		const extensions = groups.find((group) => group.name === 'gowave')?.operations ?? [];
+		expect(extensions.filter((op) => !op.adminOnly).map((op) => op.path)).toEqual([
+			'/api/nodes/traffic-summary',
+			'/api/nodes/{uuid}/logs',
+			'/api/nodes/{uuid}/updates',
+			'/api/nodes/{uuid}/updates/apply',
+		]);
+		for (const op of extensions.filter((op) => !op.adminOnly)) {
+			expect(op.security).toEqual([{ bearerAuth: [] }]);
+			expect(op.responses?.['403']).toBeDefined();
+		}
+		expect(document.paths['/api/auth/login'].post.security).toEqual([]);
+		expect(document.paths['/api/system/health'].get.security).toEqual([]);
+		expect(document.paths['/api/sub/{shortUuid}/info'].get.security).toEqual([]);
+		expect(document.paths['/api/node-ssh/ws'].get.security).toEqual([{ sshSession: [] }]);
+		const restricted = operations.filter((op) => matchesSearch(op.searchText, 'admin only'));
+		expect(restricted).toEqual(operations.filter((op) => op.adminOnly));
+		expect(restricted.map((op) => op.id)).toEqual(
+			expect.arrayContaining([
+				'GetApiTokens',
+				'GetPasskeys',
+				'GetRemnawaveSettings',
+				'NodeSshSocket',
+			]),
+		);
+		for (const op of restricted) {
+			expect(op.responses?.['403']).toBeDefined();
+		}
+	});
+
 	test('renders every contract operation exactly once, including Gowave extensions', () => {
 		const groups = groupOperations(document);
 		const operations = groups.flatMap((group) => group.operations);

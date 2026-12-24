@@ -33,6 +33,7 @@ export interface ApiOperation extends Operation {
 	path: string;
 	parameters: Parameter[];
 	security: Security;
+	adminOnly: boolean;
 	searchText: string;
 }
 
@@ -55,6 +56,10 @@ export function groupOperations(document: ApiDocument) {
 			let id = candidate;
 			while (ids.has(id)) id += '-duplicate';
 			ids.add(id);
+			const security = operation.security ?? document.security ?? [];
+			const adminOnly =
+				security.length > 0 &&
+				security.every((scheme) => 'adminBearerAuth' in scheme || 'sshSession' in scheme);
 			// Operation parameters override path parameters with the same name and location.
 			const parameters = new Map(
 				[...(item.parameters ?? []), ...(operation.parameters ?? [])].map((parameter) => [
@@ -68,10 +73,12 @@ export function groupOperations(document: ApiDocument) {
 				path,
 				method: method.toUpperCase(),
 				parameters: [...parameters.values()],
-				security: operation.security ?? document.security ?? [],
+				security,
+				adminOnly,
 				searchText: [
 					method,
 					path,
+					adminOnly ? 'Admin only' : '',
 					operation.operationId,
 					operation.summary,
 					operation.description,

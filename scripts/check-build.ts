@@ -256,6 +256,14 @@ for (const prefix of ['', 'en/']) {
 
 const api = pages.get('api/index.html');
 assert(api, 'API reference is missing');
+for (const format of ['json', 'yaml']) {
+	assert(api.links.includes(`${base}/api/openapi.${format}`), `Missing ${format} download link`);
+}
+const json = await Bun.file(`${directory}/api/openapi.json`).text();
+const yaml = await Bun.file(`${directory}/api/openapi.yaml`).text();
+assert(json.startsWith('{\n  "'), 'OpenAPI JSON must be indented');
+assert.deepEqual(JSON.parse(json), document, 'Published JSON differs from the reference');
+assert.deepEqual(Bun.YAML.parse(yaml), document, 'Published YAML differs from the reference');
 assert.equal(api.operations, groupOperations(document).flatMap((group) => group.operations).length);
 assert(
 	api.links.every((link) => new URL(link, site).origin === site.origin),

@@ -14,7 +14,7 @@ Gowave заменяет бэкенд Remnawave и держит его API. Ра�
 | База данных | SQLite или PostgreSQL | PostgreSQL и Valkey (Redis) |
 | Память под нагрузкой | около 40 МБ | около 1 ГБ |
 | Готовность API после запуска | 0,15 с | 5,0 с |
-| API | Все 218 команд `@remnawave/backend-contract` 3.4.15 | Эталон |
+| API | Все 218 команд `@remnawave/backend-contract` 3.4.21 | Эталон |
 | Веб-интерфейс | Интерфейс Remnawave | Свой |
 | Ноды | Go-нода и `remnawave/node` | `remnawave/node`, Go-нода тоже подключается |
 | Установка | Установщик одной командой, бинарник или Docker | Docker Compose |
@@ -49,12 +49,23 @@ Gowave заменяет бэкенд Remnawave и держит его API. Ра�
 
 ## Что Gowave добавляет к API
 
-Эндпоинты сверх контракта нужны веб-интерфейсу Gowave, клиенты и боты Remnawave их не вызывают. В [справочнике API](../../api/) они собраны в разделе **Gowave extensions**:
+В разделе **Gowave extensions** запросы к нодам принимают API-токен из панели. При создании токена раскройте **Nodes** и выберите отдельные операции или сразу всю группу чтения или записи. Права `nodes:*` и `*` включают все четыре операции.
 
-- `GET /api/nodes/traffic-summary` - трафик каждой ноды за всё время, ежемесячный сброс его не обнуляет;
-- `GET /api/nodes/{uuid}/logs`, `GET /api/nodes/{uuid}/updates` и `POST /api/nodes/{uuid}/updates/apply` - логи и обновление [Go-ноды](../../install/node/cli/);
+| Операция | Отдельное право | Группа |
+| --- | --- | --- |
+| [Трафик нод за всё время](../../api/#GetNodesTrafficSummary) | `nodes:get` | `nodes:read` |
+| [Логи ноды или Xray](../../api/#GetNodeLogs) | `nodes:logs` | `nodes:read` |
+| [Проверка обновлений ноды или Xray](../../api/#GetNodeUpdates) | `nodes:check-updates` | `nodes:read` |
+| [Установка обновления ноды или Xray](../../api/#ApplyNodeUpdate) | `nodes:apply-update` | `nodes:write` |
+
+Групповые права действуют и для ранее выданных токенов. Чтобы и проверять, и устанавливать обновления, выберите обе операции.
+
+Остальные расширения требуют **JWT сессии администратора**. Даже с правом `*` API-токен получит `403 Forbidden`. После [входа в панель](../../api/#Login) передайте значение `response.accessToken` в заголовке `Authorization: Bearer <token>` для следующих операций.
+
 - `GET /api/system/updates/check`, `POST /api/system/updates/apply` и `GET /api/system/updates/status` - [обновление панели](../../install/updating/) на systemd и его ход;
 - `POST /api/system/actions/restore` - восстановление из бэкапа.
+
+Сессия администратора нужна и для управления API-токенами, ключами доступа (passkeys), настройками панели и SSH-подключениями к нодам. Для [SSH WebSocket](../../api/#NodeSshSocket) дополнительно нужен одноразовый билет. Чтобы найти все такие операции в [справочнике API](../../api/#authentication), введите в поиске `Admin only`.
 
 В `PATCH /api/nodes` есть поле `trafficTrackingStart`, которого нет в контракте. Оно задаёт, с чего начнётся счётчик, когда обновление включает учёт трафика: `keep` оставляет накопленное с последнего сброса (так делает Remnawave), `zero` начинает с нуля, `period` пересчитывает текущий период по истории.
 

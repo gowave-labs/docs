@@ -14,7 +14,7 @@ Gowave replaces the Remnawave backend and keeps its API. The differences are in 
 | Database | SQLite or PostgreSQL | PostgreSQL and Valkey (Redis) |
 | Memory under load | about 40 MB | about 1 GB |
 | API ready after start | 0.15 s | 5.0 s |
-| API | All 218 `@remnawave/backend-contract` 3.4.15 commands | Reference |
+| API | All 218 `@remnawave/backend-contract` 3.4.21 commands | Reference |
 | Web interface | The Remnawave interface | Its own |
 | Nodes | Go node and `remnawave/node` | `remnawave/node`; the Go node connects too |
 | Installation | One-command installer, binary or Docker | Docker Compose |
@@ -49,12 +49,23 @@ Memory and startup were measured on the same setup; the methodology is on the [b
 
 ## What Gowave adds to the API
 
-Endpoints outside the contract serve the Gowave web interface; Remnawave clients and bots do not call them. The [API reference](../../../api/) groups them under **Gowave extensions**:
+The node endpoints in **Gowave extensions** accept panel API tokens. When creating a token, expand **Nodes** and select individual operations or the whole read or write group. Both `nodes:*` and `*` cover all four operations.
 
-- `GET /api/nodes/traffic-summary` - each node's lifetime traffic, which the monthly reset does not clear;
-- `GET /api/nodes/{uuid}/logs`, `GET /api/nodes/{uuid}/updates` and `POST /api/nodes/{uuid}/updates/apply` - logs and updates of the [Go node](../../install/node/cli/);
+| Operation | Individual scope | Group |
+| --- | --- | --- |
+| [Lifetime node traffic](../../../api/#GetNodesTrafficSummary) | `nodes:get` | `nodes:read` |
+| [Node or Xray logs](../../../api/#GetNodeLogs) | `nodes:logs` | `nodes:read` |
+| [Check for node or Xray updates](../../../api/#GetNodeUpdates) | `nodes:check-updates` | `nodes:read` |
+| [Install a node or Xray update](../../../api/#ApplyNodeUpdate) | `nodes:apply-update` | `nodes:write` |
+
+Group permissions also apply to existing tokens. Select both update operations to check for and install updates.
+
+The other extensions require an **administrator session JWT**. An API token receives `403 Forbidden` even with the `*` scope. After [administrator login](../../../api/#Login), send the value of `response.accessToken` in the `Authorization: Bearer <token>` header for the following operations.
+
 - `GET /api/system/updates/check`, `POST /api/system/updates/apply` and `GET /api/system/updates/status` - [panel updates](../../install/updating/) on systemd and their progress;
 - `POST /api/system/actions/restore` - restore from a backup.
+
+Managing API tokens, passkeys, panel settings and node SSH connections also requires an administrator session. The [SSH WebSocket](../../../api/#NodeSshSocket) also requires a one-time ticket. Search for `Admin only` in the [API reference](../../../api/#authentication) to find all these operations.
 
 `PATCH /api/nodes` accepts `trafficTrackingStart`, a field the contract does not have. It sets where the counter starts when the update turns traffic tracking on: `keep` keeps what was counted since the last reset (as Remnawave does), `zero` starts from nothing, `period` recounts the current period from the history.
 

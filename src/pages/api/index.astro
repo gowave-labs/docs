@@ -157,11 +157,30 @@ const methods = [
 						<a class="api-download" href={`${base}/api/openapi.json`} download
 							>Download OpenAPI JSON <span aria-hidden="true">↓</span></a
 						>
+						<a class="api-download" href={`${base}/api/openapi.yaml`} download
+							>Download OpenAPI YAML <span aria-hidden="true">↓</span></a
+						>
 					</div>
 				</div>
 				<section id="authentication" class="api-auth" aria-labelledby="authentication-heading">
 					<h2 id="authentication-heading">Authentication</h2>
-					<p>Open an endpoint to see which authentication scheme it requires.</p>
+					<p>
+						For protected HTTP endpoints, send <code>Authorization: Bearer &lt;token&gt;</code>. Use
+						an API token from the panel with the required permissions or an administrator session
+						JWT.
+					</p>
+					<p>
+						<strong>Admin only</strong> endpoints reject API tokens with <code>403 Forbidden</code>,
+						even with the <code>*</code> scope. Use the <code>response.accessToken</code> returned
+						by <a href="#Login">administrator login</a>. The{' '}
+						<a href="#NodeSshSocket">SSH WebSocket</a> also requires a one-time ticket.
+					</p>
+					<p>
+						For node logs and update checks, use <code>nodes:read</code>. Installing updates
+						requires <code>nodes:write</code>. You can also grant each permission separately under{' '}
+						<strong>Nodes</strong>. Search for <strong>Admin only</strong> to find all restricted
+						endpoints.
+					</p>
 					<ApiSchema label="Security schemes" value={document.components.securitySchemes} />
 				</section>
 				<p id="no-results" hidden>No endpoints match these filters.</p>
@@ -182,7 +201,10 @@ const methods = [
 										{operation.method}
 									</span>
 									<code class="operation-path">{operation.path}</code>
-									<span class="summary">{operation.summary ?? operation.operationId}</span>
+									<span class="summary">
+										{operation.adminOnly && <strong>Admin only · </strong>}
+										{operation.summary ?? operation.operationId}
+									</span>
 								</summary>
 								<div class="operation-body">
 									<div class="operation-actions">

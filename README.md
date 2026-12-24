@@ -27,9 +27,27 @@ The Web Animations API assembles the feature diagrams as they enter the viewport
 
 Geist and Geist Mono are bundled locally. The closing landing section displays the upcoming Try Gowave sandbox notice. Keep the command in `InstallCommand.astro` in sync with both quick start guides.
 
-The API reference at `/api/` is rendered from `public/api/openapi.json` by local Astro components with a small browser search script. Press Cmd+K or Ctrl+K to focus the endpoint filter. Request and response schemas are displayed as expandable JSON. To update the contract, run `python3 scripts/sync_openapi.py /path/to/gowave` and rebuild the site.
+The API reference at `/api/` is rendered from `public/api/openapi.json` by local Astro components with a small browser search script. Press Cmd+K or Ctrl+K to focus the endpoint filter. Search for `Admin only` to find operations that reject panel API tokens. Request and response schemas are displayed as expandable JSON.
+
+Run `uv run scripts/sync_openapi.py /path/to/gowave` to regenerate both `public/api/openapi.json` and `public/api/openapi.yaml`, then rebuild the site. The script merges the backend contract with `scripts/openapi-gowave.json`. When authentication changes, check the overrides against the backend router, `contracts.AdminOnly` and the scope registry.
 
 Pushing to `main` publishes the site to GitHub Pages (`.github/workflows/deploy.yml`). In the repository settings set **Pages → Source** to **GitHub Actions**.
+
+## Checking for backend changes
+
+**Check Gowave documentation** compares the docs with `aaaSaZaN/gowave` on `main` daily at 05:17 UTC, on pull requests and on manual runs. The job has read-only access. Run the same check locally with a Gowave checkout.
+
+```bash
+uv run --python 3.13 scripts/sync_openapi.py --check ../gowave
+```
+
+The check regenerates both OpenAPI downloads in memory and checks the registered routes and public access. It compares CLI names, environment variables, routes outside OpenAPI and permission files with `scripts/backend-review.json`. Installer changes produce warnings. The snapshot records the checkout's HEAD for a comparison link and uses the working tree for the actual checks.
+
+1. Review the reported changes and update the Russian and English articles as needed. For API changes, update the overlay or generator and regenerate both downloads.
+2. After reviewing the backend, run `uv run scripts/sync_openapi.py --review ../gowave` to refresh the snapshot. Check its diff, especially any routes excluded from OpenAPI. If no article needs to change, explain why in the PR.
+3. Rerun `--check` and commit the reviewed snapshot with the relevant documentation changes. The review command refuses stale downloads or missing documented routes.
+
+The source checks recognize literal Go registrations and the current CLI and environment helpers. They cannot detect every change in handler behavior or defaults. Changes to the tracked permission files trigger review even for a refactor.
 
 ## Benchmark data
 

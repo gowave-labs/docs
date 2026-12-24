@@ -1,0 +1,30 @@
+name: Check Gowave documentation
+
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: docs
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: aaaSaZaN/gowave
+          ref: main
+          path: gowave
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          enable-cache: false
+      - run: uv run --python 3.13 docs/scripts/sync_openapi.py --check gowave

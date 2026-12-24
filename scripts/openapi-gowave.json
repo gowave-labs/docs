@@ -3,9 +3,23 @@
     {
       "name": "gowave",
       "x-displayName": "Gowave extensions",
-      "description": "Endpoints Gowave adds on top of `@remnawave/backend-contract`. Remnawave clients and bots do not call them; the Gowave web interface does."
+      "description": "Node operations accept panel API tokens with the scopes listed on each endpoint. Panel updates and backup restoration require an administrator session JWT, even for tokens with `*`."
     }
   ],
+  "securitySchemes": {
+    "adminBearerAuth": {
+      "type": "http",
+      "scheme": "bearer",
+      "bearerFormat": "JWT",
+      "description": "Requires an administrator session JWT. The panel rejects API tokens even with the `*` scope."
+    },
+    "sshSession": {
+      "type": "apiKey",
+      "in": "header",
+      "name": "Sec-WebSocket-Protocol",
+      "description": "Send `rw, <ticket>, <admin JWT>` with a one-time SSH ticket and an administrator session JWT."
+    }
+  },
   "paths": {
     "/api/sub/{shortUuid}": {
       "get": {
@@ -65,10 +79,11 @@
       "get": {
         "operationId": "GetNodesTrafficSummary",
         "summary": "Get lifetime node traffic",
-        "description": "Raw bytes each node has served since it was added, summed from the usage history. Monthly resets of `trafficUsedBytes` do not clear it, and the node consumption multiplier is not applied. Nodes without recorded traffic are absent.",
+        "description": "Accepts a panel API token with `nodes:get`, `nodes:read`, `nodes:*` or `*`. The `nodes:list` scope alone is insufficient.\n\nRaw bytes each node has served since it was added, summed from the usage history. Monthly resets of `trafficUsedBytes` do not clear it, and the node consumption multiplier is not applied. Nodes without recorded traffic are absent.",
         "tags": ["gowave"],
         "security": [{ "bearerAuth": [] }],
         "responses": {
+          "403": { "description": "The API token lacks permission to read individual nodes." },
           "200": {
             "description": "Success",
             "content": {
@@ -106,7 +121,7 @@
       "get": {
         "operationId": "GetNodeLogs",
         "summary": "Get node logs",
-        "description": "Last lines of the Xray or node log, read from the node. Works with the Go node; `remnawave/node` has no such endpoint. If the node cannot be reached, the response is still `200` with a single `[ERROR] ...` line.",
+        "description": "API token scopes: `nodes:logs`, `nodes:read`, `nodes:*` or `*`.\n\nLast lines of the Xray or node log, read from the node. Works with the Go node; `remnawave/node` has no such endpoint. If the node cannot be reached, the response is still `200` with a single `[ERROR] ...` line.",
         "tags": ["gowave"],
         "security": [{ "bearerAuth": [] }],
         "parameters": [
@@ -115,6 +130,7 @@
           { "name": "lines", "in": "query", "schema": { "type": "integer", "minimum": 1, "default": 500 } }
         ],
         "responses": {
+          "403": { "description": "The API token lacks the `nodes:logs` permission." },
           "200": {
             "description": "Success",
             "content": {
@@ -141,7 +157,7 @@
       "get": {
         "operationId": "GetNodeUpdates",
         "summary": "Check node updates",
-        "description": "Asks a Go node for its versions and the releases it can install. Without `repo` the node lists `aaaSaZaN/remnanode-go` releases; pass `XTLS/Xray-core` for the core. If the node cannot fetch the releases, `response` holds only `error`.",
+        "description": "API token scopes: `nodes:check-updates`, `nodes:read`, `nodes:*` or `*`.\n\nAsks a Go node for its versions and the releases it can install. Without `repo` the node lists `aaaSaZaN/remnanode-go` releases; pass `XTLS/Xray-core` for the core. If the node cannot fetch the releases, `response` holds only `error`.",
         "tags": ["gowave"],
         "security": [{ "bearerAuth": [] }],
         "parameters": [
@@ -149,6 +165,7 @@
           { "name": "repo", "in": "query", "description": "GitHub repository, `owner/name`.", "schema": { "type": "string" } }
         ],
         "responses": {
+          "403": { "description": "The API token lacks the `nodes:check-updates` permission." },
           "200": {
             "description": "Success",
             "content": {
@@ -184,7 +201,7 @@
       "post": {
         "operationId": "ApplyNodeUpdate",
         "summary": "Update node or core",
-        "description": "Installs the given release of the Go node or its Xray core. The body goes to the node as is. The node checks the checksum, keeps the previous binary and restarts; the panel re-checks its health two seconds later.",
+        "description": "API token scopes: `nodes:apply-update`, `nodes:write`, `nodes:*` or `*`.\n\nInstalls the given release of the Go node or its Xray core. The body goes to the node as is. The node checks the checksum, keeps the previous binary and restarts; the panel re-checks its health two seconds later.",
         "tags": ["gowave"],
         "security": [{ "bearerAuth": [] }],
         "parameters": [
@@ -207,6 +224,7 @@
           }
         },
         "responses": {
+          "403": { "description": "The API token lacks the `nodes:apply-update` permission." },
           "200": {
             "description": "Success",
             "content": {
@@ -240,7 +258,7 @@
         ],
         "security": [
           {
-            "bearerAuth": []
+            "adminBearerAuth": []
           }
         ],
         "responses": {
@@ -355,7 +373,7 @@
         ],
         "security": [
           {
-            "bearerAuth": []
+            "adminBearerAuth": []
           }
         ],
         "responses": {
@@ -427,7 +445,7 @@
         ],
         "security": [
           {
-            "bearerAuth": []
+            "adminBearerAuth": []
           }
         ],
         "responses": {
@@ -576,7 +594,7 @@
         "summary": "Restore from backup",
         "description": "Replaces the panel data with a backup: a `.tar.gz` archive with a `*.sql.gz` PostgreSQL dump inside, as Remnawave makes them. The dump is loaded into a staging database first, so a broken backup leaves the live data untouched.",
         "tags": ["gowave"],
-        "security": [{ "bearerAuth": [] }],
+        "security": [{ "adminBearerAuth": [] }],
         "requestBody": {
           "required": true,
           "content": {
@@ -614,7 +632,7 @@
         "summary": "Node SSH terminal (WebSocket)",
         "description": "WebSocket for the node SSH terminal. First get a ticket with `POST /api/node-ssh/{uuid}/ticket`: it lives 15 seconds, works once and only from the same client IP. Then open the socket with `Sec-WebSocket-Protocol: rw, <ticket>, <admin JWT>`. API tokens are rejected; the socket needs an administrator session.",
         "tags": ["node-ssh"],
-        "security": [],
+        "security": [{ "sshSession": [] }],
         "parameters": [
           {
             "name": "Sec-WebSocket-Protocol",
