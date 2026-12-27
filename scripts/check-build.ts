@@ -128,6 +128,7 @@ for (const prefix of ['', 'en/']) {
 		assert(home.ids.has(anchor), `${prefix}index.html: missing original anchor #${anchor}`);
 	}
 	const intro = {
+		parts: 0,
 		actions: [] as string[],
 		primaryActions: 0,
 		elements: 0,
@@ -143,6 +144,11 @@ for (const prefix of ['', 'en/']) {
 		.on('body *', {
 			element() {
 				intro.elements++;
+			},
+		})
+		.on('[data-gowave-intro] .hero-logo svg path', {
+			element() {
+				intro.parts++;
 			},
 		})
 		.on('[data-gowave-intro] .wave-art path[d]', {
@@ -186,6 +192,7 @@ for (const prefix of ['', 'en/']) {
 			},
 		});
 	await rewriter.transform(new Response(Bun.file(`${directory}/${prefix}index.html`))).text();
+	assert(intro.parts > 1, `${prefix}index.html: missing the Gowave hero logo paths`);
 	assert.equal(intro.primaryActions, 1, `${prefix}index.html: expected one primary hero button`);
 	// Local budget for both languages, including the static illustrations.
 	assert(

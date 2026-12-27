@@ -1,5 +1,6 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
+import heroLogo from '../assets/icon-dark.svg?raw';
 import InstallCommand from './InstallCommand.astro';
 import WaveRibbons from './WaveRibbons.astro';
 
@@ -24,6 +25,10 @@ const headline = english ? 'A proxy panel built in Go.' : 'Панель упра
 	<section class="gowave-hero" data-gowave-intro aria-labelledby="_top">
 		<WaveRibbons />
 		<div class="hero-copy">
+			<div class="hero-logo" aria-hidden="true">
+				<Fragment set:html={heroLogo} />
+				<span>Gowave</span>
+			</div>
 			<h1 id="_top" data-page-title>
 				{headline}
 			</h1>
@@ -63,6 +68,32 @@ const headline = english ? 'A proxy panel built in Go.' : 'Панель упра
 	z-index: 2;
 	width: min(100%, 56rem);
 	text-align: center;
+}
+
+.hero-logo {
+	display: flex;
+	width: fit-content;
+	align-items: center;
+	gap: 0.26em;
+	margin-inline: auto;
+	margin-bottom: clamp(1.4rem, 3vh, 2.2rem);
+	color: var(--gw-heading);
+	font-size: clamp(2.5rem, 1.5rem + 4.2vw, 5.25rem);
+	font-weight: 680;
+	letter-spacing: -0.05em;
+	line-height: 1;
+}
+
+.hero-logo :global(svg) {
+	display: block;
+	flex: none;
+	width: 0.9em;
+	height: 0.9em;
+	translate: 0 -0.04em;
+}
+
+:global([data-theme="light"]) .hero-logo :global([fill="#e5f4f9"]) {
+	fill: #133f5c;
 }
 
 h1 {
