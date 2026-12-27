@@ -1,5 +1,25 @@
 import { swapFunctions } from 'astro:transitions/client';
 
+let headerScrollAbort: AbortController | undefined;
+
+function syncHeroHeader() {
+	headerScrollAbort?.abort();
+	headerScrollAbort = undefined;
+	const root = document.documentElement;
+	if (!root.hasAttribute('data-has-hero')) {
+		root.removeAttribute('data-header-scrolled');
+		return;
+	}
+	const update = () => {
+		root.toggleAttribute('data-header-scrolled', window.scrollY > 12);
+	};
+	headerScrollAbort = new AbortController();
+	window.addEventListener('scroll', update, { passive: true, signal: headerScrollAbort.signal });
+	update();
+}
+
+document.addEventListener('astro:page-load', syncHeroHeader);
+
 document.addEventListener('change', (event) => {
 	const select = event.target;
 	if (!(select instanceof HTMLSelectElement) || !select.matches('starlight-lang-select select'))

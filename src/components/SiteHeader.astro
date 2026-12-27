@@ -17,7 +17,13 @@ const english = Astro.locals.starlightRoute.lang === 'en';
 	<div class="site-preferences">
 		<SocialIcons />
 		<ThemeSelect />
-		<LanguageSelect />
+		<div class="lang-picker">
+			<span class="lang-display" aria-hidden="true">
+				{english ? 'English' : 'Русский'}
+				<Icon name="down-caret" size="1.15rem" />
+			</span>
+			<LanguageSelect />
+		</div>
 	</div>
 	<button
 		type="button"
@@ -31,7 +37,13 @@ const english = Astro.locals.starlightRoute.lang === 'en';
 		<SiteNavigation stacked />
 		<div class="menu-social"><SocialIcons /></div>
 		<ThemeSelect />
-		<LanguageSelect />
+		<div class="lang-picker">
+			<span class="lang-display" aria-hidden="true">
+				{english ? 'English' : 'Русский'}
+				<Icon name="down-caret" size="1.15rem" />
+			</span>
+			<LanguageSelect />
+		</div>
 	</div>
 </div>
 
@@ -111,14 +123,55 @@ const english = Astro.locals.starlightRoute.lang === 'en';
 }
 
 .site-preferences :global(starlight-theme-select .caret),
-.site-preferences :global(starlight-lang-select .label-icon) {
+.lang-picker :global(.label-icon),
+.lang-picker :global(.caret) {
 	display: none;
 }
 
-.site-preferences :global(starlight-lang-select select) {
-	padding-inline: 0.5rem 1.55rem;
-	width: auto;
+.lang-picker {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding-inline: 0.5rem 0.25rem;
+	border-radius: var(--gowave-radius);
+	color: var(--gw-muted);
+}
+
+.lang-picker:hover {
+	color: var(--gw-heading);
+}
+
+.lang-picker:has(select:focus-visible) {
+	outline: 2px solid var(--gw-accent);
+	outline-offset: 2px;
+}
+
+.lang-display {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	font-size: var(--gw-text-sm);
+	line-height: 1;
+	white-space: nowrap;
+	pointer-events: none;
+}
+
+.lang-picker :global(starlight-lang-select),
+.lang-picker :global(label) {
+	position: absolute;
+	inset: 0;
+}
+
+.lang-picker :global(select) {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
 	margin: 0;
+	padding: 0;
+	opacity: 0;
+	cursor: pointer;
 }
 
 .site-menu,

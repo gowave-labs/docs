@@ -128,7 +128,6 @@ for (const prefix of ['', 'en/']) {
 		assert(home.ids.has(anchor), `${prefix}index.html: missing original anchor #${anchor}`);
 	}
 	const intro = {
-		parts: 0,
 		actions: [] as string[],
 		primaryActions: 0,
 		elements: 0,
@@ -144,11 +143,6 @@ for (const prefix of ['', 'en/']) {
 		.on('body *', {
 			element() {
 				intro.elements++;
-			},
-		})
-		.on('[data-gowave-intro] .hero-logo svg path', {
-			element() {
-				intro.parts++;
 			},
 		})
 		.on('[data-gowave-intro] .wave-art path[d]', {
@@ -186,18 +180,12 @@ for (const prefix of ['', 'en/']) {
 				intro.primaryActions++;
 			},
 		})
-		.on('[data-gowave-intro] .hero-actions a.hero-secondary[href]', {
-			element(element) {
-				intro.actions.push(element.getAttribute('href') ?? '');
-			},
-		})
 		.on('.home-sheet .metric-value', {
 			text(chunk) {
 				if (chunk.text.trim()) intro.metricValues.push(chunk.text.trim());
 			},
 		});
 	await rewriter.transform(new Response(Bun.file(`${directory}/${prefix}index.html`))).text();
-	assert(intro.parts > 1, `${prefix}index.html: missing the Gowave hero logo paths`);
 	assert.equal(intro.primaryActions, 1, `${prefix}index.html: expected one primary hero button`);
 	// Local budget for both languages, including the static illustrations.
 	assert(
@@ -236,7 +224,7 @@ for (const prefix of ['', 'en/']) {
 		'Anthropic',
 	])
 		assert(intro.brands.includes(label), `Missing ${label} on ${prefix}index.html`);
-	assert.deepEqual(intro.actions, [`${root}overview/quick-start/`, `${root}migration/remnawave/`]);
+	assert.deepEqual(intro.actions, [`${root}overview/quick-start/`]);
 	const guide = await Bun.file(`src/content/docs/${prefix}overview/quick-start.md`).text();
 	const install = guide.match(/^```bash\n([^\n]+)\n```/m)?.[1];
 	assert(install, 'Missing installation command in the quick start guide');

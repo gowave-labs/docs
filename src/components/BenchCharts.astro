@@ -1,0 +1,590 @@
+---
+import tables from '../data/benchmark-tables.json';
+
+interface Props {
+	lang: 'ru' | 'en';
+}
+
+const { lang } = Astro.props;
+const en = lang === 'en';
+const locale = en ? 'en-US' : 'ru-RU';
+
+const fmt = (value: number, digits = 0) =>
+	new Intl.NumberFormat(locale, {
+		maximumFractionDigits: digits,
+		minimumFractionDigits: digits,
+	}).format(value);
+
+const workloadNames: Record<string, { ru: string; en: string }> = {
+	reads: { ru: 'Чтение (смесь)', en: 'Reads (mix)' },
+	subscriptions: { ru: 'Подписки', en: 'Subscriptions' },
+	writes: { ru: 'Запись', en: 'Writes' },
+	mixed: { ru: 'Смешанная', en: 'Mixed' },
+	stats: { ru: 'Статистика', en: 'Dashboard stats' },
+	'user-list': { ru: 'Список пользователей', en: 'User list' },
+	'user-detail': { ru: 'Карточка пользователя', en: 'User detail' },
+};
+
+// 1. All workloads at 32 concurrent clients, sorted by Gowave RPS descending.
+const at32 = tables.concurrency
+	.filter((row) => row.level === 32)
+	.map((row) => ({
+		id: row.workload,
+		label: workloadNames[row.workload][lang],
+		gowave: row.gowave.rps,
+		remnawave: row.remnawave.rps,
+		ratio: row.gowave.rps / row.remnawave.rps,
+	}))
+	.sort((a, b) => b.gowave - a.gowave);
+
+const max32 = Math.max(...at32.flatMap((row) => [row.gowave, row.remnawave]));
+
+// 2. Scaling small multiples (1, 8, 32, 128 clients) for 4 representative workloads.
+const levels = [1, 8, 32, 128];
+const scalingWorkloads = ['reads', 'subscriptions', 'mixed', 'writes'] as const;
+
+function niceMax(value: number) {
+	const raw = value * 1.12;
+	const mag = 10 ** Math.floor(Math.log10(raw));
+	const step = raw / mag <= 2 ? mag * 0.5 : mag;
+	return Math.ceil(raw / step) * step;
+}
+
+// SVG layout constants (sized for crisp 1:1 legibility on 354px mobile width too).
+const W = 340;
+const H = 176;
+const PAD = { top: 20, right: 56, bottom: 28, left: 46 };
+const plotW = W - PAD.left - PAD.right;
+const plotH = H - PAD.top - PAD.bottom;
+
+const xAt = (index: number) => PAD.left + (index / (levels.length - 1)) * plotW;
+
+const scalingCharts = scalingWorkloads.map((workload) => {
+	const points = levels.map((level) => {
+		const row = tables.concurrency.find(
+			(item) => item.workload === workload && item.level === level,
+		);
+		if (!row) throw new Error(`Missing concurrency row: ${workload}@${level}`);
+		return row;
+	});
+	const maxVal = niceMax(Math.max(...points.flatMap((row) => [row.gowave.rps, row.remnawave.rps])));
+	const yAt = (val: number) => PAD.top + plotH - (val / maxVal) * plotH;
+	const gwPts = points.map((row, i) => ({
+		x: xAt(i),
+		y: yAt(row.gowave.rps),
+		val: row.gowave.rps,
+		passed: row.gowave.passed,
+	}));
+	const rmPts = points.map((row, i) => ({
+		x: xAt(i),
+		y: yAt(row.remnawave.rps),
+		val: row.remnawave.rps,
+		passed: row.remnawave.passed,
+	}));
+	const gwLast = gwPts[gwPts.length - 1];
+	const rmLast = rmPts[rmPts.length - 1];
+	const minLabelGap = 16;
+	let gwLabelY = gwLast.y;
+	let rmLabelY = rmLast.y;
+	if (Math.abs(rmLabelY - gwLabelY) < minLabelGap) {
+		const mid = (gwLabelY + rmLabelY) / 2;
+		gwLabelY = mid - minLabelGap / 2;
+		rmLabelY = mid + minLabelGap / 2;
+	}
+	return {
+		id: workload,
+		title: workloadNames[workload][lang],
+		ticks: [0, maxVal / 2, maxVal].map((val) => ({ val, y: yAt(val) })),
+		gwPath: gwPts
+			.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+			.join(' '),
+		rmPath: rmPts
+			.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+			.join(' '),
+		gwPts,
+		rmPts,
+		gwLast: { ...gwLast, labelY: gwLabelY },
+		rmLast: { ...rmLast, labelY: rmLabelY },
+	};
+});
+
+// 3. Fixed-rate p99 latency capped at 550 ms scale (SLO = 500 ms) so 10,002 ms timeouts don't crush sub-20 ms bars.
+const rateCap = 550;
+const sloPercent = (500 / rateCap) * 100;
+const rateRows = tables.rate.map((row) => ({
+	label: `${workloadNames[row.workload][lang]} · ${row.level} ${en ? 'req/s' : 'запр./с'}`,
+	gowave: {
+		p99: row.gowave.p99,
+		width: Math.max(1.8, (Math.min(row.gowave.p99, rateCap) / rateCap) * 100),
+		passed: row.gowave.passed,
+		capped: row.gowave.p99 > rateCap,
+	},
+	remnawave: {
+		p99: row.remnawave.p99,
+		width: Math.max(1.8, (Math.min(row.remnawave.p99, rateCap) / rateCap) * 100),
+		passed: row.remnawave.passed,
+		capped: row.remnawave.p99 > rateCap,
+	},
+}));
+
+const copy = en
+	? {
+			legend: 'Series',
+			throughputTitle: 'Throughput by workload at 32 concurrent clients',
+			throughputUnit: 'requests/s (higher is better)',
+			scalingTitle: 'Throughput scaling from 1 to 128 clients',
+			scalingUnit: 'requests/s, † marks SLO failure',
+			rateTitle: 'Tail latency p99 at fixed load',
+			rateUnit: 'ms, scale capped at 550 ms (lower is better)',
+			slo: 'SLO 500 ms',
+			timeout: 'timeout',
+			clients: 'clients',
+			ms: 'ms',
+		}
+	: {
+			legend: 'Панели',
+			throughputTitle: 'Пропускная способность по сценариям (32 клиента)',
+			throughputUnit: 'запросов/с (больше лучше)',
+			scalingTitle: 'Масштабирование от 1 до 128 клиентов',
+			scalingUnit: 'запросов/с, † означает нарушение SLO',
+			rateTitle: 'Задержка p99 при фиксированной нагрузке',
+			rateUnit: 'мс, шкала ограничена 550 мс (меньше лучше)',
+			slo: 'SLO 500 мс',
+			timeout: 'таймаут',
+			clients: 'клиенты',
+			ms: 'мс',
+		};
+---
+
+<div class="bench-charts not-content">
+	<ul class="chart-legend" aria-label={copy.legend}>
+		<li class="legend-item gowave">Gowave</li>
+		<li class="legend-item remnawave">Remnawave 3.4.11</li>
+	</ul>
+
+	<figure class="chart-block">
+		<figcaption>
+			<strong>{copy.throughputTitle}</strong>
+			<span>{copy.throughputUnit}</span>
+		</figcaption>
+		<div class="bar-list">
+			{at32.map((row) => (
+				<div class="bar-group">
+					<div class="bar-head">
+						<span class="bar-label">{row.label}</span>
+						<span class="bar-ratio">{fmt(row.ratio, 1)}×</span>
+					</div>
+					<div class="bar-pair">
+						<div class="bar-line">
+							<span class="bar-track">
+								<span class="bar-fill gowave" style={`width: ${(row.gowave / max32) * 100}%`} />
+							</span>
+							<span class="bar-num gowave">{fmt(row.gowave)}</span>
+						</div>
+						<div class="bar-line">
+							<span class="bar-track">
+								<span
+									class="bar-fill remnawave"
+									style={`width: ${(row.remnawave / max32) * 100}%`}
+								/>
+							</span>
+							<span class="bar-num">{fmt(row.remnawave)}</span>
+						</div>
+					</div>
+				</div>
+			))}
+		</div>
+	</figure>
+
+	<figure class="chart-block">
+		<figcaption>
+			<strong>{copy.scalingTitle}</strong>
+			<span>{copy.scalingUnit}</span>
+		</figcaption>
+		<div class="scaling-grid">
+			{scalingCharts.map((chart) => (
+				<div class="scaling-item">
+					<p class="scaling-name">{chart.title}</p>
+					<svg
+						viewBox={`0 0 ${W} ${H}`}
+						role="img"
+						aria-label={`${chart.title}: Gowave ${fmt(chart.gwLast.val)}, Remnawave ${fmt(chart.rmLast.val)}`}
+					>
+						{chart.ticks.map((tick) => (
+							<g>
+								<line x1={PAD.left} x2={W - PAD.right} y1={tick.y} y2={tick.y} class="grid-line" />
+								<text x={PAD.left - 8} y={tick.y + 4} text-anchor="end" class="axis-text">
+									{fmt(tick.val)}
+								</text>
+							</g>
+						))}
+						{levels.map((level, i) => (
+							<text x={xAt(i)} y={H - 8} text-anchor="middle" class="axis-text">
+								{level}
+							</text>
+						))}
+						<path d={chart.rmPath} class="line-remnawave" />
+						<path d={chart.gwPath} class="line-gowave" />
+						{chart.rmPts.map((p) => (
+							<circle
+								cx={p.x}
+								cy={p.y}
+								r="3"
+								class:list={['dot-remnawave', { failed: !p.passed }]}
+							/>
+						))}
+						{chart.gwPts.map((p) => (
+							<circle cx={p.x} cy={p.y} r="3.2" class="dot-gowave" />
+						))}
+						<text x={chart.gwLast.x + 8} y={chart.gwLast.labelY + 4} class="end-label gowave">
+							{fmt(chart.gwLast.val)}
+						</text>
+						<text x={chart.rmLast.x + 8} y={chart.rmLast.labelY + 4} class="end-label remnawave">
+							{fmt(chart.rmLast.val)}
+							{!chart.rmLast.passed && '†'}
+						</text>
+					</svg>
+				</div>
+			))}
+		</div>
+	</figure>
+
+	<figure class="chart-block">
+		<figcaption>
+			<strong>{copy.rateTitle}</strong>
+			<span>{copy.rateUnit}</span>
+		</figcaption>
+		<div class="rate-list" style={`--slo: ${sloPercent}%`}>
+			<div class="slo-head">
+				<span class="slo-label">{copy.slo}</span>
+			</div>
+			{rateRows.map((row) => (
+				<div class="bar-group">
+					<div class="bar-head">
+						<span class="bar-label">{row.label}</span>
+					</div>
+					<div class="bar-pair">
+						<div class="bar-line rate-line">
+							<span class="bar-track rate-track">
+								<span class="slo-mark" aria-hidden="true" />
+								<span class="bar-fill gowave" style={`width: ${row.gowave.width}%`} />
+							</span>
+							<span class="bar-num gowave">
+								{fmt(row.gowave.p99, 1)} {copy.ms}
+							</span>
+						</div>
+						<div class="bar-line rate-line">
+							<span class="bar-track rate-track">
+								<span class="slo-mark" aria-hidden="true" />
+								<span
+									class:list={['bar-fill remnawave', { capped: row.remnawave.capped }]}
+									style={`width: ${row.remnawave.width}%`}
+								/>
+							</span>
+							<span class:list={['bar-num', { failed: !row.remnawave.passed }]}>
+								{row.remnawave.capped
+									? `${fmt(row.remnawave.p99)} ${copy.ms} † (${copy.timeout})`
+									: `${fmt(row.remnawave.p99, 1)} ${copy.ms}${row.remnawave.passed ? '' : ' †'}`}
+							</span>
+						</div>
+					</div>
+				</div>
+			))}
+		</div>
+	</figure>
+</div>
+
+<style>
+.bench-charts {
+	display: grid;
+	gap: 2.5rem;
+	margin-block: 1.5rem 2.5rem;
+}
+
+.chart-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem 1.5rem;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: var(--gw-text-sm);
+	color: var(--gw-muted);
+}
+
+.legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.legend-item::before {
+	content: "";
+	width: 1rem;
+	height: 0.25rem;
+	border-radius: 2px;
+}
+
+.legend-item.gowave {
+	color: var(--gw-heading);
+	font-weight: 560;
+}
+
+.legend-item.gowave::before {
+	background: var(--gw-accent);
+}
+
+.legend-item.remnawave::before {
+	background: var(--gw-quiet);
+}
+
+.chart-block {
+	margin: 0;
+	padding-top: 1.5rem;
+	border-top: 1px solid var(--gw-border);
+}
+
+figcaption {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.25rem 1rem;
+	margin-bottom: 1.25rem;
+}
+
+figcaption strong {
+	color: var(--gw-heading);
+	font-size: var(--gw-text-body);
+	font-weight: 600;
+}
+
+figcaption span {
+	color: var(--gw-muted);
+	font-size: var(--gw-text-sm);
+}
+
+.bar-list,
+.rate-list {
+	display: grid;
+	gap: 1.1rem;
+}
+
+.bar-group {
+	display: grid;
+	gap: 0.4rem;
+}
+
+.bar-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
+.bar-label {
+	color: var(--gw-text);
+	font-size: var(--gw-text-sm);
+	font-weight: 520;
+}
+
+.bar-ratio {
+	color: var(--gw-accent-text);
+	font-size: var(--gw-text-sm);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.bar-pair {
+	display: grid;
+	gap: 0.3rem;
+}
+
+.bar-line {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 4.5rem;
+	align-items: center;
+	gap: 0.75rem;
+}
+
+.rate-line {
+	grid-template-columns: minmax(0, 1fr) 11.5rem;
+}
+
+.bar-track {
+	position: relative;
+	display: block;
+	height: 0.55rem;
+	border-radius: 2px;
+	background: color-mix(in srgb, var(--gw-muted) 12%, transparent);
+	overflow: hidden;
+}
+
+.rate-track {
+	overflow: visible;
+}
+
+.bar-fill {
+	display: block;
+	height: 100%;
+	border-radius: 2px;
+}
+
+.bar-fill.gowave {
+	background: var(--gw-accent);
+}
+
+.bar-fill.remnawave {
+	background: var(--gw-quiet);
+}
+
+.bar-fill.capped {
+	background: repeating-linear-gradient(
+		-45deg,
+		var(--gw-quiet),
+		var(--gw-quiet) 6px,
+		color-mix(in srgb, var(--gw-quiet) 45%, transparent) 6px,
+		color-mix(in srgb, var(--gw-quiet) 45%, transparent) 10px
+	);
+}
+
+.bar-num {
+	text-align: right;
+	color: var(--gw-muted);
+	font-size: var(--gw-text-sm);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.bar-num.gowave {
+	color: var(--gw-accent-text);
+	font-weight: 600;
+}
+
+.bar-num.failed {
+	color: var(--sl-color-orange-high, #d97706);
+	font-weight: 560;
+}
+
+.slo-head {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 11.5rem;
+	gap: 0.75rem;
+	margin-bottom: -0.5rem;
+}
+
+.slo-label {
+	justify-self: end;
+	padding-inline-end: calc(100% - var(--slo));
+	color: var(--gw-quiet);
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+}
+
+.slo-mark {
+	position: absolute;
+	inset-block: -0.25rem;
+	left: var(--slo);
+	width: 1px;
+	border-left: 1px dashed var(--gw-border-strong);
+	pointer-events: none;
+}
+
+.scaling-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 1.5rem 2rem;
+}
+
+.scaling-item {
+	min-width: 0;
+}
+
+.scaling-name {
+	margin: 0 0 0.45rem;
+	color: var(--gw-heading);
+	font-size: var(--gw-text-sm);
+	font-weight: 580;
+}
+
+.scaling-item svg {
+	display: block;
+	width: 100%;
+	height: auto;
+	overflow: visible;
+}
+
+.grid-line {
+	stroke: var(--gw-border);
+	stroke-width: 1;
+}
+
+.axis-text {
+	fill: var(--gw-muted);
+	font-family: var(--gw-font);
+	font-size: 13px;
+	font-variant-numeric: tabular-nums;
+}
+
+.line-gowave {
+	fill: none;
+	stroke: var(--gw-accent);
+	stroke-width: 2.25;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.line-remnawave {
+	fill: none;
+	stroke: var(--gw-quiet);
+	stroke-width: 1.85;
+	stroke-dasharray: 4 3;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.dot-gowave {
+	fill: var(--gw-accent);
+}
+
+.dot-remnawave {
+	fill: var(--gw-quiet);
+}
+
+.dot-remnawave.failed {
+	fill: var(--gw-bg);
+	stroke: var(--sl-color-orange-high, #d97706);
+	stroke-width: 1.8;
+}
+
+.end-label {
+	font-family: var(--gw-font);
+	font-size: 13px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+}
+
+.end-label.gowave {
+	fill: var(--gw-accent-text);
+}
+
+.end-label.remnawave {
+	fill: var(--gw-muted);
+}
+
+@media (width < 42rem) {
+	.scaling-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.75rem;
+	}
+
+	.rate-line,
+	.slo-head {
+		grid-template-columns: minmax(0, 1fr) 9.5rem;
+	}
+
+	.bar-num {
+		font-size: 0.8125rem;
+	}
+}
+</style>

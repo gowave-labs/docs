@@ -1,4 +1,3 @@
-import { animate } from 'animejs';
 import { matchesSearch } from '../lib/openapi';
 
 const search = document.querySelector<HTMLInputElement>('#api-search');
@@ -167,7 +166,6 @@ function highlightSchema(schema: HTMLDetailsElement) {
 }
 
 const reference = document.querySelector('main');
-const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 reference?.addEventListener(
 	'toggle',
 	(event) => {
@@ -175,11 +173,7 @@ reference?.addEventListener(
 		if (!(operation instanceof HTMLDetailsElement) || !operation.open) return;
 		if (operation.classList.contains('schema')) {
 			highlightSchema(operation);
-			return;
 		}
-		if (reducedMotion.matches || !operation.hasAttribute('data-operation')) return;
-		const body = operation.querySelector('.operation-body');
-		if (body) animate(body, { opacity: [0.64, 1], duration: 180, ease: 'outQuad' });
 	},
 	true,
 );

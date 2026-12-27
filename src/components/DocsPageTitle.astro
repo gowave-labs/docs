@@ -54,7 +54,7 @@ const destinations = migration ? headings.filter(({ depth }) => depth === 2) : [
 	margin: 0 0 1rem;
 	padding: 0;
 	color: var(--gw-muted);
-	font-size: 0.84rem;
+	font-size: var(--gw-text-sm);
 	list-style: none;
 }
 
@@ -81,11 +81,11 @@ const destinations = migration ? headings.filter(({ depth }) => depth === 2) : [
 }
 
 .docs-heading p {
-	max-width: 58ch;
+	max-width: 60ch;
 	margin: 0.75rem 0 0;
 	color: var(--gw-muted);
-	font-size: clamp(0.98rem, 1.8vw, 1.125rem);
-	line-height: 1.6;
+	font-size: var(--gw-text-body);
+	line-height: 1.65;
 }
 
 .docs-destinations {

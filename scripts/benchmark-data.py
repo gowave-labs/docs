@@ -5,13 +5,12 @@ Usage: python3 scripts/benchmark-data.py ARTIFACT_DIR
 
 ARTIFACT_DIR is the unpacked `benchmark-full-N` artifact (it contains
 concurrency/, rate/, startup/, figures/, config.json and machine.txt).
-Writes src/data/benchmarks.json (landing bars), src/data/benchmark-tables.json
-(tables on the benchmarks page) and copies the SVG charts to public/benchmarks.
+Writes src/data/benchmarks.json (landing bars) and src/data/benchmark-tables.json
+(tables and native charts on the benchmarks page).
 """
 import json
 from pathlib import Path
 import re
-import shutil
 import statistics
 import sys
 from collections import defaultdict
@@ -102,10 +101,6 @@ def main(artifact):
     (SITE / "src/data").mkdir(parents=True, exist_ok=True)
     (SITE / "src/data/benchmarks.json").write_text(json.dumps(landing, indent=2, ensure_ascii=False) + "\n")
     (SITE / "src/data/benchmark-tables.json").write_text(json.dumps(tables, indent=2, ensure_ascii=False) + "\n")
-    charts = SITE / "public/benchmarks"
-    charts.mkdir(parents=True, exist_ok=True)
-    for svg in (artifact / "figures").glob("*.svg"):
-        shutil.copy(svg, charts)
     print(json.dumps({"startup_ms": startup_ms, "memory_mib": memory,
                       "landing": [g["rows"] for g in landing["groups"]]}, indent=1, ensure_ascii=False))
 

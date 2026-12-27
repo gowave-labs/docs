@@ -6,19 +6,30 @@ interface Props {
 }
 
 const { lang } = Astro.props;
+const locale = lang === 'ru' ? 'ru-RU' : 'en-US';
 const t = (text: { ru: string; en: string }) => text[lang];
 const format = (value: number) =>
-	new Intl.NumberFormat(lang === 'ru' ? 'ru-RU' : 'en-US', {
+	new Intl.NumberFormat(locale, {
 		maximumFractionDigits: value < 10 ? 1 : 0,
 	}).format(value);
+const percent = new Intl.NumberFormat(locale, { style: 'percent', signDisplay: 'exceptZero' });
 
 const groups = data.groups.map((group) => {
 	const max = Math.max(...group.rows.map((row) => row.value));
 	const best = group.higherIsBetter
 		? Math.max(...group.rows.map((row) => row.value))
 		: Math.min(...group.rows.map((row) => row.value));
+	const gowave = group.rows.find((row) => row.label === 'Gowave');
+	const upstream = group.rows.find((row) => row.label === 'Remnawave');
+	let summary = '';
+	if (gowave && upstream && upstream.value > 0) {
+		summary = group.higherIsBetter
+			? `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(gowave.value / upstream.value)}×`
+			: percent.format(gowave.value / upstream.value - 1).replace('-', '−');
+	}
 	return {
 		...group,
+		summary,
 		rows: group.rows.map((row) => ({
 			...row,
 			width: max === 0 ? 0 : (row.value / max) * 100,
@@ -33,7 +44,10 @@ const groups = data.groups.map((group) => {
 		{groups.map((group) => (
 			<figure class="bench-card">
 				<figcaption>
-					<span class="bench-title">{t(group.title)}</span>
+					<div class="bench-head">
+						<span class="bench-title">{t(group.title)}</span>
+						{group.summary && <span class="bench-summary">{group.summary}</span>}
+					</div>
 					<span class="bench-subtitle">{t(group.subtitle)}</span>
 				</figcaption>
 				{group.rows.map((row) => (
@@ -50,10 +64,10 @@ const groups = data.groups.map((group) => {
 				<p class="direction">
 					{group.higherIsBetter
 						? lang === 'ru'
-							? '↑ Больше — лучше'
+							? '↑ Больше лучше'
 							: '↑ Higher is better'
 						: lang === 'ru'
-							? '↓ Меньше — лучше'
+							? '↓ Меньше лучше'
 							: '↓ Lower is better'}
 				</p>
 			</figure>
@@ -75,7 +89,7 @@ const groups = data.groups.map((group) => {
 
 .bench-card {
 	margin: 0;
-	padding: clamp(1rem, 3vw, 1.5rem);
+	padding: clamp(1rem, 3vw, 1.4rem);
 	border: 1px solid var(--gw-border);
 	border-radius: var(--gowave-radius);
 	background: var(--gw-surface);
@@ -83,21 +97,35 @@ const groups = data.groups.map((group) => {
 
 figcaption {
 	display: grid;
-	gap: 0.15rem;
+	gap: 0.2rem;
 	margin-bottom: 1rem;
 }
 
+.bench-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 0.75rem;
+}
+
 .bench-title {
-	font-size: 1.075rem;
-	font-weight: 580;
-	letter-spacing: -0.02em;
+	font-size: var(--gw-text-body);
+	font-weight: 600;
+	letter-spacing: -0.015em;
 	color: var(--gw-heading);
+}
+
+.bench-summary {
+	font-size: var(--gw-text-sm);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--gw-accent-text);
 }
 
 .bench-subtitle,
 .direction,
 .bench-note {
-	font-size: 0.85rem;
+	font-size: var(--gw-text-sm);
 	color: var(--gw-muted);
 	line-height: 1.55;
 }
@@ -112,19 +140,21 @@ figcaption {
 	flex-wrap: wrap;
 	justify-content: space-between;
 	gap: 0.375rem 0.75rem;
-	margin-block-start: 1rem;
-	font-size: 0.9rem;
+	margin-block-start: 0.9rem;
+	font-size: var(--gw-text-sm);
 	color: var(--gw-text);
 }
 
 .bench-quantity {
-	font: 0.8rem var(--gw-mono);
+	font-size: var(--gw-text-sm);
+	font-variant-numeric: tabular-nums;
 	color: var(--gw-muted);
 }
 
 .bench-value {
-	font-weight: 570;
-	font-size: 1rem;
+	font-weight: 600;
+	font-size: var(--gw-text-body);
+	font-variant-numeric: tabular-nums;
 	color: var(--gw-text);
 }
 
@@ -134,7 +164,7 @@ figcaption {
 
 .bench-track {
 	width: 100%;
-	height: 0.625rem;
+	height: 0.55rem;
 	background: color-mix(in srgb, var(--gw-muted) 13%, transparent);
 	border-radius: 2px;
 	overflow: hidden;
@@ -153,6 +183,6 @@ figcaption {
 
 .direction,
 .bench-note {
-	margin: 1.25rem 0 0;
+	margin: 1.15rem 0 0;
 }
 </style>

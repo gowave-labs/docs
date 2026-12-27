@@ -1,6 +1,10 @@
 ---
 import { Icon } from '@astrojs/starlight/components';
 import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import Anthropic from '../assets/brands/anthropic.svg';
+import Google from '../assets/brands/google.svg';
+import Microsoft from '../assets/brands/microsoft.svg';
+import OpenAI from '../assets/brands/openai.svg';
 import { wavePath } from '../lib/wave';
 import HomeBenchmarks from './HomeBenchmarks.astro';
 
@@ -12,6 +16,15 @@ const { lang } = Astro.props;
 const en = lang === 'en';
 const root = import.meta.env.BASE_URL.replace(/\/$/, '') + (en ? '/en' : '');
 const experiment = en ? 'experimental-setup' : 'экспериментальная-установка';
+
+// Brand marks from Simple Icons v11 (https://github.com/simple-icons/simple-icons).
+const brands = [
+	{ name: 'Google', Logo: Google },
+	{ name: 'Microsoft', Logo: Microsoft },
+	{ name: 'OpenAI', Logo: OpenAI },
+	{ name: 'Anthropic', Logo: Anthropic },
+];
+
 const migrations = [
 	{
 		name: 'Remnawave',
@@ -44,6 +57,17 @@ const waves = [0, 1, 2].map((level) =>
 ---
 
 <div class="home-sheet not-content">
+	<div class="hero-brands">
+		<p>{en ? 'Trusted by people who did not trust' : 'Нам доверяют те, кто не доверяет'}</p>
+		<ul>
+			{brands.map(({ name, Logo }) => (
+				<li>
+					<Logo class="brand-mark" aria-hidden="true" />
+					<span>{name}</span>
+				</li>
+			))}
+		</ul>
+	</div>
 	<HomeBenchmarks lang={lang} root={root} />
 	<section class="migration" aria-labelledby="migration">
 		<h2 id="migration">{en ? 'Migrate to Gowave' : 'Переход на Gowave'}</h2>
@@ -97,7 +121,7 @@ const waves = [0, 1, 2].map((level) =>
 			))}
 		</svg>
 		<h2 id="home-workflow-title">
-			{en ? 'Experimental all-in-one setup' : 'Экспериментальная установка — всё в одном'}
+			{en ? 'Experimental all-in-one setup' : 'Экспериментальная установка: всё в одном'}
 		</h2>
 		<p>
 			{en
@@ -126,6 +150,44 @@ const waves = [0, 1, 2].map((level) =>
 		content-visibility: auto;
 		contain-intrinsic-block-size: auto 27rem;
 	}
+}
+
+.hero-brands {
+	padding-block: clamp(2rem, 4.5vw, 3.25rem);
+	border-top: 1px solid var(--gw-border);
+	text-align: center;
+}
+
+.hero-brands p {
+	margin: 0;
+	color: var(--gw-quiet);
+	font-size: var(--gw-text-sm);
+}
+
+.hero-brands ul {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	gap: 0.85rem clamp(1.5rem, 4.2vw, 3.6rem);
+	margin: 0.9rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.hero-brands li {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45rem;
+	color: var(--gw-muted);
+	font-size: var(--gw-text-body);
+	font-weight: 520;
+	letter-spacing: -0.015em;
+}
+
+.brand-mark {
+	width: 1.05em;
+	height: 1.05em;
+	fill: currentColor;
 }
 
 section {
@@ -161,10 +223,10 @@ h2 {
 }
 
 .sources strong {
-	font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-	font-weight: 540;
-	letter-spacing: -0.035em;
-	line-height: 1.3;
+	font-size: var(--gw-text-body);
+	font-weight: 600;
+	letter-spacing: -0.015em;
+	line-height: 1.35;
 }
 
 .sources a:is(:hover, :focus-visible) strong {
@@ -174,13 +236,13 @@ h2 {
 .sources span {
 	margin-top: 0.25rem;
 	color: var(--gw-muted);
-	font-size: clamp(0.9rem, 1.25vw, 1rem);
+	font-size: var(--gw-text-sm);
 }
 
 .sources :global(a svg) {
 	grid-area: 1 / 2 / 3;
 	margin-left: 1rem;
-	font-size: 1.35rem;
+	font-size: var(--gw-text-body);
 	color: var(--gw-accent-text);
 }
 
@@ -241,13 +303,9 @@ h2 {
 	mask-image: linear-gradient(to right, #000, transparent 25%, transparent 75%, #000);
 }
 
-.experiment h2 {
-	font-size: clamp(1.7rem, 3.35vw, 2.85rem);
-}
-
 .experiment p {
 	max-width: 44ch;
-	font-size: clamp(1rem, 1.45vw, 1.125rem);
+	font-size: var(--gw-text-body);
 	line-height: 1.6;
 	color: var(--gw-muted);
 	margin: 1.15rem auto 0.75rem;
@@ -274,7 +332,7 @@ h2 {
 	align-items: center;
 	min-height: 2.75rem;
 	color: var(--gw-muted);
-	font-size: 0.925rem;
+	font-size: var(--gw-text-sm);
 	text-decoration: none;
 }
 
@@ -304,11 +362,11 @@ h2 {
 	}
 
 	.flow path {
-		transition: opacity 240ms ease;
+		transition: opacity 220ms var(--gw-ease);
 	}
 
 	.flow::after {
-		transition: transform 450ms var(--gw-ease);
+		transition: transform 240ms var(--gw-ease);
 	}
 
 	.sources a:is(:hover, :focus-visible) ~ .flow::after {
@@ -330,9 +388,14 @@ h2 {
 			100% 100%,
 			3px 3px;
 	}
+}
 
-	.tide {
-		mask-image: linear-gradient(to right, #000, transparent 25%, transparent 75%, #000);
+@media (width < 47.5rem) {
+	.hero-brands ul {
+		display: grid;
+		grid-template-columns: repeat(2, max-content);
+		justify-items: start;
+		gap: 0.75rem 2rem;
 	}
 }
 

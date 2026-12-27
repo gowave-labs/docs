@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Turn benchmark results into data for the docs site:
 src/data/benchmarks.json (landing bars) and src/data/benchmark-tables.json
-(full tables on the benchmarks page), and copy the SVG charts."""
+(full tables and native charts on the benchmarks page)."""
 import json
 import os
-import shutil
 import statistics
 from collections import defaultdict
 
@@ -86,9 +85,4 @@ tables = {
 os.makedirs(os.path.join(SITE, "src/data"), exist_ok=True)
 json.dump(landing, open(os.path.join(SITE, "src/data/benchmarks.json"), "w"), indent=2, ensure_ascii=False)
 json.dump(tables, open(os.path.join(SITE, "src/data/benchmark-tables.json"), "w"), indent=2, ensure_ascii=False)
-charts = os.path.join(SITE, "public/benchmarks")
-os.makedirs(charts, exist_ok=True)
-for name in os.listdir(os.path.join(LAB, "full-figures")):
-    if name.endswith(".svg"):
-        shutil.copy(os.path.join(LAB, "full-figures", name), charts)
 print(json.dumps({"startup_ms": startup_ms, "memory_mib": memory, "landing": [g["rows"] for g in landing["groups"]]}, indent=1))

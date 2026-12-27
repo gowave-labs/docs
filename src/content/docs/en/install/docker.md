@@ -109,7 +109,7 @@ Multiple Gowave instances can share the same PostgreSQL database without Redis:
 - **Single leader.** Replicas elect a background leader with `pg_try_advisory_lock`. Only the leader runs cron tasks, node health checks, Telegram notifications and initial sync; if it stops, another replica takes over automatically.
 - **Shared caches and live metrics.** Subscription and auth-permission cache invalidations broadcast across replicas via PostgreSQL `LISTEN/NOTIFY` (`gowave_cache`), while live node metrics are exchanged through the database.
 - **Distributed job queue.** Bulk user operations and connection inspection run through the persistent database job queue across available `JOB_WORKERS`.
-- **Connections and PgBouncer.** Each replica keeps two extra session-scoped connections (for leader election and `LISTEN`). When `DATABASE_URL` goes through PgBouncer in `transaction` pooling mode, set `DATABASE_DIRECT_URL` to a direct PostgreSQL (or `session`-pooled) DSN — see [environment variables](../../reference/environment/#database).
+- **Connections and PgBouncer.** Each replica keeps two extra session-scoped connections (for leader election and `LISTEN`). When `DATABASE_URL` goes through PgBouncer in `transaction` pooling mode, set `DATABASE_DIRECT_URL` to a direct PostgreSQL (or `session`-pooled) DSN (see [environment variables](../../reference/environment/#database)).
 
 ## CLI
 
