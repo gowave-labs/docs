@@ -67060,8 +67060,8 @@ paths:
 
 
         Asks a Go node for its versions and the releases it can install. Without `repo` the node lists
-        `aaaSaZaN/remnanode-go` releases; pass `XTLS/Xray-core` for the core. If the node cannot fetch
-        the releases, `response` holds only `error`.'
+        `gowave-labs/node` releases; pass `XTLS/Xray-core` for the core. If the node cannot fetch the
+        releases, `response` holds only `error`.'
       tags:
       - gowave
       security:
@@ -67158,8 +67158,7 @@ paths:
                   description: Release tag, as `tag_name` in `GET /api/nodes/{uuid}/updates`.
                 repo:
                   type: string
-                  description: Defaults to `aaaSaZaN/remnanode-go` for `node` and `XTLS/Xray-core` for
-                    `core`.
+                  description: Defaults to `gowave-labs/node` for `node` and `XTLS/Xray-core` for `core`.
       responses:
         '403':
           description: The API token lacks the `nodes:apply-update` permission.

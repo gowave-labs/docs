@@ -8,7 +8,7 @@ sidebar:
 You need a Debian/Ubuntu or RHEL-family server (`amd64` or `arm64`) and a domain whose A record points to the server. The panel is only served over HTTPS on that domain, so the installer will not continue without one. With your own proxy the domain may point elsewhere.
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh)"
 ```
 
 To try Gowave on one server, see the [experimental setup with a node and subscription page](#experimental-setup).
@@ -132,7 +132,7 @@ The same command on a server that already runs Gowave opens a menu:
 Pass options after `_` or as environment variables, for example from Ansible:
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)" _ --dev
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh)" _ --dev
 ```
 
 | Option | Variable | What it does |
@@ -146,11 +146,11 @@ sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/mai
 `--update` keeps the installed channel unless you give one, so it works from cron and Ansible:
 
 ```bash
-curl -fsSL -o /tmp/gowave-install.sh https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh
+curl -fsSL -o /tmp/gowave-install.sh https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh
 sudo bash /tmp/gowave-install.sh --update --lang en
 ```
 
-A fresh install still needs a terminal, because it asks about the domain, the proxy and the database. Ready-made playbooks live in [gowave-ansible](https://github.com/aaaSaZaN/gowave-ansible).
+A fresh install still needs a terminal, because it asks about the domain, the proxy and the database. Ready-made playbooks live in [gowave-labs/ansible](https://github.com/gowave-labs/ansible).
 
 ## Experimental setup
 
@@ -165,7 +165,7 @@ Point three distinct DNS names at the server, one for the panel, one for the sub
 Run the installer with this flag in an SSH session.
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)" _ --my-next-install-would-be-manual
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh)" _ --my-next-install-would-be-manual
 ```
 
 Use this mode for a fresh installation. If it stops partway through, rerun the same command to resume. The flag is incompatible with `--update`.

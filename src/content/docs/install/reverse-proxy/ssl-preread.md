@@ -262,7 +262,7 @@ systemctl status nginx
 Порт `3000` уже занят панелью, поэтому Go-ноде нужен другой порт управления, например `2222`. Установщик сначала скачивается целиком, его можно просмотреть перед запуском:
 
 ```bash
-curl -fsSLo /tmp/gowave-node-install.sh https://raw.githubusercontent.com/aaaSaZaN/gowave-node/main/install.sh
+curl -fsSLo /tmp/gowave-node-install.sh https://raw.githubusercontent.com/gowave-labs/node/main/install.sh
 sudo NODE_PORT=2222 sh /tmp/gowave-node-install.sh
 ```
 

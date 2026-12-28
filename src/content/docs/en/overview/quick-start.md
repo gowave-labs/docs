@@ -14,10 +14,10 @@ For a test server, the [experimental setup](../../install/installer/#experimenta
 ## Step 1. Panel
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh)"
 ```
 
-<small>Ansible playbooks repository: [aaaSaZaN/gowave-ansible](https://github.com/aaaSaZaN/gowave-ansible)</small>
+<small>Ansible playbooks repository: [gowave-labs/ansible](https://github.com/gowave-labs/ansible)</small>
 
 The [installer](../../install/installer/) asks for the database, update channel, reverse proxy, and domain, then sets up HTTPS. For a manual installation, see [Systemd and SQLite](../../install/systemd/) or [Docker Compose and PostgreSQL](../../install/docker/).
 
@@ -44,7 +44,7 @@ The node runs Xray and proxies client traffic.
 3. Copy the installation command with `SECRET_KEY` and run it on the node server as root:
 
 ```bash
-sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave-node/main/install.sh)"
+sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/node/main/install.sh)"
 ```
 
 Once the service starts, the node connects to the panel, applies the profile, and starts Xray. The node status will change to "Online".

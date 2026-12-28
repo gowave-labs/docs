@@ -63,7 +63,7 @@ networks:
     external: true
 ```
 
-Сначала запустите панель: сеть `gowave-network` появляется после `docker compose up -d` в `/opt/gowave-docker`. Если `docker network ls` её не показывает, скачайте актуальный [docker-compose.yml](https://raw.githubusercontent.com/aaaSaZaN/gowave/main/docker-compose.yml) панели (или перенесите из него секции `networks`) и снова выполните `docker compose up -d`.
+Сначала запустите панель: сеть `gowave-network` появляется после `docker compose up -d` в `/opt/gowave-docker`. Если `docker network ls` её не показывает, скачайте актуальный [docker-compose.yml](https://raw.githubusercontent.com/gowave-labs/gowave/main/docker-compose.yml) панели (или перенесите из него секции `networks`) и снова выполните `docker compose up -d`.
 
 ### Панель через systemd
 

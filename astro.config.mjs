@@ -21,10 +21,10 @@ export default defineConfig({
 				en: { label: 'English', lang: 'en' },
 			},
 			social: [
-				{ icon: 'github', label: 'GitHub', href: 'https://github.com/aaaSaZaN/gowave' },
+				{ icon: 'github', label: 'GitHub', href: 'https://github.com/gowave-labs/gowave' },
 				{ icon: 'telegram', label: 'Telegram', href: 'https://t.me/+XDyuXROASUg5MTAy' },
 			],
-			editLink: { baseUrl: 'https://github.com/aaaSaZaN/gowave-docs/edit/main/' },
+			editLink: { baseUrl: 'https://github.com/gowave-labs/docs/edit/main/' },
 			customCss: ['./src/styles/custom.css'],
 			expressiveCode: {
 				// ClientRouter preloads head styles only. A late stylesheet inside the first

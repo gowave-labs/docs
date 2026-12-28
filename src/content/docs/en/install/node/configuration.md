@@ -56,7 +56,7 @@ Run `gowave-node core update` to replace an existing `rw-core.local`, including 
 
 ### From an Xray profile
 
-Requires [Gowave Node v1.1.7+](https://github.com/aaaSaZaN/gowave-node/releases/tag/v1.1.7).
+Requires [Gowave Node v1.1.7+](https://github.com/gowave-labs/node/releases/tag/v1.1.7).
 
 Add `geodata.assets` at the top level of the Xray profile JSON in the panel. Set `url` to a direct HTTPS link to a `.dat` or `.dat.gz` file. Set `file` to the destination filename with a `.dat` extension and no directory path. The node decompresses gzip downloads.
 

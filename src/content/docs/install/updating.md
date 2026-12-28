@@ -12,8 +12,8 @@ sidebar:
 | | Stable | Dev |
 | :--- | :--- | :--- |
 | Откуда | Теги `v*` | Каждый коммит в `main`, прошедший CI |
-| Бинарники | [Последний релиз](https://github.com/aaaSaZaN/gowave/releases/latest) | Пре-релиз [`dev`](https://github.com/aaaSaZaN/gowave/releases/tag/dev), он пересобирается на каждый коммит |
-| Docker | `ghcr.io/aaasazan/gowave:latest`, `:1.2.3` | `ghcr.io/aaasazan/gowave:dev`, `:dev-<sha>` |
+| Бинарники | [Последний релиз](https://github.com/gowave-labs/gowave/releases/latest) | Пре-релиз [`dev`](https://github.com/gowave-labs/gowave/releases/tag/dev), он пересобирается на каждый коммит |
+| Docker | `ghcr.io/gowave-labs/gowave:latest`, `:1.2.3` | `ghcr.io/gowave-labs/gowave:dev`, `:dev-<sha>` |
 | Версия | `v1.2.3` | `dev-<sha>` |
 
 Dev-сборки могут быть нестабильными, зато исправления в них появляются сразу. Панель на dev показывает версию красным. Stable-обновления и тег `latest` dev-сборки никогда не подхватывают. Pre-release с тегами вида `v1.2.0-beta.1` тоже не предлагаются, их ставят вручную через [`--version`](../installer/#параметры-командной-строки).
@@ -50,7 +50,7 @@ cp /opt/gowave/gowave-server.bak /opt/gowave/gowave-server && systemctl restart 
 Или повторно запустите установщик - он откроет меню с пунктом обновления и спросит канал. Установщик при этом заново применяет ограничения службы:
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh)"
 ```
 
 Для обновления без вопросов, например из cron или Ansible, есть флаг [`--update`](../installer/#параметры-командной-строки).
@@ -67,7 +67,7 @@ cd /opt/gowave-docker && docker compose pull && docker compose up -d
 
 ```bash
 cd /opt/gowave-docker
-sed -i 's#ghcr.io/aaasazan/gowave:latest#ghcr.io/aaasazan/gowave:dev#' docker-compose.yml
+sed -i 's#ghcr.io/gowave-labs/gowave:latest#ghcr.io/gowave-labs/gowave:dev#' docker-compose.yml
 docker compose pull && docker compose up -d
 ```
 

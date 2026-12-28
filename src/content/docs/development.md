@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Репозиторий: [aaaSaZaN/gowave](https://github.com/aaaSaZaN/gowave).
+Репозиторий: [gowave-labs/gowave](https://github.com/gowave-labs/gowave).
 
 - `backend/` - бэкенд на Go (модуль `gowave`).
 - `frontend/` - веб-интерфейс на Svelte, TypeScript и Vite.
@@ -15,7 +15,7 @@ sidebar:
 Используйте версию Bun из `frontend/package.json` (`packageManager`), версию Go из `backend/go.mod` и [just](https://just.systems) для команд сборки.
 
 ```bash
-git clone https://github.com/aaaSaZaN/gowave.git
+git clone https://github.com/gowave-labs/gowave.git
 cd gowave
 
 # Зависимости и веб-интерфейс

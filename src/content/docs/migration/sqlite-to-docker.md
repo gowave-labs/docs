@@ -40,7 +40,7 @@ systemctl enable --now gowave
 | Флаг | Что делает |
 | :--- | :--- |
 | `--dir <путь>` | Папка проекта Docker, по умолчанию `/opt/gowave-docker` |
-| `--image <образ>` | Образ панели, по умолчанию `ghcr.io/aaasazan/gowave:latest`. Для канала dev - `ghcr.io/aaasazan/gowave:dev` |
+| `--image <образ>` | Образ панели, по умолчанию `ghcr.io/gowave-labs/gowave:latest`. Для канала dev - `ghcr.io/gowave-labs/gowave:dev` |
 | `--from <путь>` | Папка текущей установки, по умолчанию та, где лежит бинарник |
 | `--from-upstream [dsn]` | Копировать в новый PostgreSQL не SQLite Gowave, а базу Remnawave. Без DSN она находится по `/opt/remnawave/.env`. Так установщик переносит Remnawave сразу в Docker |
 | `--yes` | Не спрашивать подтверждение |

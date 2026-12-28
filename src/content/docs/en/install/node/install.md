@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Gowave Node ([gowave-node](https://github.com/aaaSaZaN/gowave-node)) manages the Xray core on the server carrying user traffic. It is a fast and lightweight Go implementation of the node: compatible with the Remnawave Node 3.4.2 protocol, it connects to both Gowave and the original Remnawave panel. Xray runs as a separate process; Node.js and Docker are not needed.
+Gowave Node ([gowave-labs/node](https://github.com/gowave-labs/node)) manages the Xray core on the server carrying user traffic. It is a fast and lightweight Go implementation of the node: compatible with the Remnawave Node 3.4.2 protocol, it connects to both Gowave and the original Remnawave panel. Xray runs as a separate process; Node.js and Docker are not needed.
 
 The project was previously named remnanode-go, and the command was `remnanode`. The installer migrates existing installations automatically.
 
@@ -29,17 +29,17 @@ If the panel is hosted on the same server, the [Gowave installer](../../installe
 2. On the node server, run:
 
    ```bash
-   sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave-node/main/install.sh)"
+   sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/node/main/install.sh)"
    ```
 
-   Without `curl`, use `sudo sh -c "$(wget -qO- https://raw.githubusercontent.com/aaaSaZaN/gowave-node/main/install.sh)"`.
+   Without `curl`, use `sudo sh -c "$(wget -qO- https://raw.githubusercontent.com/gowave-labs/node/main/install.sh)"`.
 
 3. The installer prompts for `SECRET_KEY` and `NODE_PORT` (default: `3000`). The port must match the node settings in the panel.
 
 Non-interactive automated installation (e.g. for provisioning scripts):
 
 ```bash
-sudo SECRET_KEY=... NODE_PORT=2222 sh -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave-node/main/install.sh)"
+sudo SECRET_KEY=... NODE_PORT=2222 sh -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/node/main/install.sh)"
 ```
 
 If the requested port is already in use, the installer halts before making any modifications. A fresh node is ready once the management daemon responds (within 30 seconds), so panel setup can proceed immediately. During updates or migrations, the script waits up to 2 minutes for Xray readiness and rolls back if startup fails.
@@ -164,7 +164,7 @@ If the previous node used a non-standard location, define `GOWAVE_NODE_LEGACY_IN
 
 ## Manual installation without the script
 
-Binaries (`gowave-node-linux-<arch>`) and `checksums.txt` are available on the [gowave-node releases](https://github.com/aaaSaZaN/gowave-node/releases) page.
+Binaries (`gowave-node-linux-<arch>`) and `checksums.txt` are available on the [gowave-node releases](https://github.com/gowave-labs/node/releases) page.
 
 1. Place the binary at `/opt/gowave-node/gowave-node` and grant execute permissions: `chmod +x /opt/gowave-node/gowave-node`.
 2. Create `/opt/gowave-node/.env` as described in [configuration](../configuration/).

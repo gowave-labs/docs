@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Gowave Node ([gowave-node](https://github.com/aaaSaZaN/gowave-node)) управляет ядром Xray на сервере, через который идёт трафик пользователей. Это быстрая и легковесная реализация ноды на Go: она полностью совместима с протоколом Remnawave Node 3.4.2 и подключается как к Gowave, так и к оригинальной панели Remnawave. Xray работает отдельным процессом, Node.js и Docker не требуются.
+Gowave Node ([gowave-labs/node](https://github.com/gowave-labs/node)) управляет ядром Xray на сервере, через который идёт трафик пользователей. Это быстрая и легковесная реализация ноды на Go: она полностью совместима с протоколом Remnawave Node 3.4.2 и подключается как к Gowave, так и к оригинальной панели Remnawave. Xray работает отдельным процессом, Node.js и Docker не требуются.
 
 Раньше проект назывался remnanode-go, а команда - `remnanode`. Старые установки установщик переводит на новое имя автоматически.
 
@@ -29,17 +29,17 @@ Gowave Node ([gowave-node](https://github.com/aaaSaZaN/gowave-node)) управ�
 2. На сервере ноды выполните:
 
    ```bash
-   sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave-node/main/install.sh)"
+   sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/node/main/install.sh)"
    ```
 
-   Без `curl` подойдёт `sudo sh -c "$(wget -qO- https://raw.githubusercontent.com/aaaSaZaN/gowave-node/main/install.sh)"`.
+   Без `curl` подойдёт `sudo sh -c "$(wget -qO- https://raw.githubusercontent.com/gowave-labs/node/main/install.sh)"`.
 
 3. Установщик спросит `SECRET_KEY` и `NODE_PORT` (по умолчанию `3000`). Порт должен совпадать с портом ноды в панели.
 
 Установка без лишних вопросов (например, в автоматических скриптах):
 
 ```bash
-sudo SECRET_KEY=... NODE_PORT=2222 sh -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave-node/main/install.sh)"
+sudo SECRET_KEY=... NODE_PORT=2222 sh -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/node/main/install.sh)"
 ```
 
 Если указанный порт уже занят другой программой, установщик остановится до внесения изменений. Новая нода считается установленной, как только служба управления ответит (до 30 секунд), поэтому продолжать настройку в панели можно сразу. При обновлении или переезде установщик ждёт готовности Xray до 2 минут, а при неудаче возвращает прежнюю службу.
@@ -164,7 +164,7 @@ gowave-node core reset
 
 ## Ручная установка без установщика
 
-Бинарники `gowave-node-linux-<архитектура>` и `checksums.txt` доступны в [релизах gowave-node](https://github.com/aaaSaZaN/gowave-node/releases).
+Бинарники `gowave-node-linux-<архитектура>` и `checksums.txt` доступны в [релизах gowave-node](https://github.com/gowave-labs/node/releases).
 
 1. Положите бинарник в `/opt/gowave-node/gowave-node` и дайте права на выполнение: `chmod +x /opt/gowave-node/gowave-node`.
 2. Создайте файл окружения `/opt/gowave-node/.env` по [описанию настроек](../configuration/).

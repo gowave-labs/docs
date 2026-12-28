@@ -51,7 +51,7 @@ Available flags:
 - `-y`, `--yes` - apply update without prompting;
 - `--channel <release|prerelease>` - select release channel (defaults to `release`);
 - `--version <tag>`, `-v <tag>` - install an explicit version;
-- `--repo <owner/repo>`, `-r <owner/repo>` - GitHub repository (defaults to `aaaSaZaN/gowave-node`).
+- `--repo <owner/repo>`, `-r <owner/repo>` - GitHub repository (defaults to `gowave-labs/node`).
 
 Updates are transactional: the previous binary is saved as a backup (`.previous`), the new binary is validated prior to replacement, and a restart failure automatically rolls back to the prior version.
 
@@ -103,6 +103,6 @@ In the Gowave panel:
   `https://github.com/XTLS/Xray-core/releases/download/v26.7.28/Xray-linux-64.zip`
   or a direct link to a raw binary:
   `https://example.com/builds/xray-linux-64`
-- **Gowave Node**: the node version is managed under the Gowave Node version selector. The release list is fetched from [gowave-node](https://github.com/aaaSaZaN/gowave-node). The panel sends an update command to the node, which performs a safe transactional update with automatic readiness verification.
+- **Gowave Node**: the node version is managed under the Gowave Node version selector. The release list is fetched from [gowave-labs/node](https://github.com/gowave-labs/node). The panel sends an update command to the node, which performs a safe transactional update with automatic readiness verification.
 
 Panel updates need systemd. On Entware, update the node with `gowave-node update`. On an s6-only host a panel update works only with an external restart supervisor; without one the node rejects the request and keeps the current binary.

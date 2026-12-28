@@ -293,7 +293,7 @@ def check_backend():
         if digest != previous["installers"].get(name):
             print(f"::warning::Review installation docs for changes to {name}")
     print(
-        f"Backend comparison: https://github.com/aaaSaZaN/gowave/compare/{previous['base']}...{revision}"
+        f"Backend comparison: https://github.com/gowave-labs/gowave/compare/{previous['base']}...{revision}"
     )
     if errors:
         sys.exit(

@@ -12,8 +12,8 @@ The panel checks GitHub releases and shows in the header when a new version is o
 | | Stable | Dev |
 | :--- | :--- | :--- |
 | Built from | `v*` tags | Every commit to `main` that passes CI |
-| Binaries | [Latest release](https://github.com/aaaSaZaN/gowave/releases/latest) | The [`dev`](https://github.com/aaaSaZaN/gowave/releases/tag/dev) pre-release, rebuilt on every commit |
-| Docker | `ghcr.io/aaasazan/gowave:latest`, `:1.2.3` | `ghcr.io/aaasazan/gowave:dev`, `:dev-<sha>` |
+| Binaries | [Latest release](https://github.com/gowave-labs/gowave/releases/latest) | The [`dev`](https://github.com/gowave-labs/gowave/releases/tag/dev) pre-release, rebuilt on every commit |
+| Docker | `ghcr.io/gowave-labs/gowave:latest`, `:1.2.3` | `ghcr.io/gowave-labs/gowave:dev`, `:dev-<sha>` |
 | Version | `v1.2.3` | `dev-<sha>` |
 
 Dev builds may be unstable, but fixes land there right away. A panel on dev shows its version in red. Stable updates and the `latest` tag never pick up dev builds. Pre-releases tagged like `v1.2.0-beta.1` are not offered either; install them by hand with [`--version`](../installer/#command-line-options).
@@ -50,7 +50,7 @@ On installs made before the update service existed, the panel shows the installe
 Or run the installer again. Its menu has an update option and asks for the channel, and it reapplies the service restrictions along the way:
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh)"
 ```
 
 For updates without prompts, for example from cron or Ansible, use the [`--update`](../installer/#command-line-options) option.
@@ -67,7 +67,7 @@ In Docker the channel is the panel image tag in `docker-compose.yml`. To switch,
 
 ```bash
 cd /opt/gowave-docker
-sed -i 's#ghcr.io/aaasazan/gowave:latest#ghcr.io/aaasazan/gowave:dev#' docker-compose.yml
+sed -i 's#ghcr.io/gowave-labs/gowave:latest#ghcr.io/gowave-labs/gowave:dev#' docker-compose.yml
 docker compose pull && docker compose up -d
 ```
 

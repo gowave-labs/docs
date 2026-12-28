@@ -56,7 +56,7 @@ sidebar:
 
 ### Через профиль Xray в панели
 
-Нужен [Gowave Node v1.1.7](https://github.com/aaaSaZaN/gowave-node/releases/tag/v1.1.7) или новее.
+Нужен [Gowave Node v1.1.7](https://github.com/gowave-labs/node/releases/tag/v1.1.7) или новее.
 
 Добавьте `geodata.assets` в корень JSON-конфигурации профиля Xray. В `url` укажите прямую HTTPS-ссылку на файл `.dat` или `.dat.gz`. В `file` укажите имя файла с расширением `.dat` без пути. Если сервер отдаёт gzip, нода распакует файл при загрузке.
 

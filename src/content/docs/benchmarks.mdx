@@ -11,8 +11,8 @@ import BenchTable from '../../components/BenchTable.astro';
 
 ## Условия
 
-- **Remnawave 3.4.11** (`remnawave/backend:3`) против **Gowave** на коммите [`2204661`](https://github.com/aaaSaZaN/gowave/commit/2204661666498196557a8110e2c3410cf6b77597).
-- Прогон в [GitHub Actions](https://github.com/aaaSaZaN/gowave-bench/actions/runs/48479539129) на раннере с 4 vCPU (AMD EPYC 7763) и 15 ГБ RAM. Логи, сырые результаты и [workflow](https://github.com/aaaSaZaN/gowave-bench/blob/main/.github/workflows/benchmark.yml) открыты, прогон можно повторить.
+- **Remnawave 3.4.11** (`remnawave/backend:3`) против **Gowave** на коммите [`2204661`](https://github.com/gowave-labs/gowave/commit/2204661666498196557a8110e2c3410cf6b77597).
+- Прогон в [GitHub Actions](https://github.com/gowave-labs/bench/actions/runs/48479539129) на раннере с 4 vCPU (AMD EPYC 7763) и 15 ГБ RAM. Логи, сырые результаты и [workflow](https://github.com/gowave-labs/bench/blob/main/.github/workflows/benchmark.yml) открыты, прогон можно повторить.
 - Docker, у каждой панели лимит **2 CPU и 2 ГиБ**, свой **PostgreSQL 17 с 1 CPU** и одинаковыми настройками. У Remnawave дополнительно Valkey (0,5 CPU), без которого она не работает.
 - Одинаковые данные, созданные через API каждой панели: 1000 пользователей, 20 хостов, профиль и сквад.
 - Нагрузку даёт [k6](https://k6.io) 1.6.1: каждая итерация - один HTTP-запрос. Ответы проверяются: ошибка, пустая подписка или HTML считаются неуспешными.
@@ -52,6 +52,6 @@ import BenchTable from '../../components/BenchTable.astro';
 
 ## Откуда эти цифры
 
-Тесты лежат в открытом репозитории [gowave-bench](https://github.com/aaaSaZaN/gowave-bench): сценарии k6, запуск обеих панелей в Docker, подготовка данных и построение графиков. Прогоны идут в [GitHub Actions](https://github.com/aaaSaZaN/gowave-bench/actions/workflows/benchmark.yml): workflow собирает Gowave из исходников, скачивает образ Remnawave и сравнивает их на одной виртуальной машине.
+Тесты лежат в открытом репозитории [gowave-labs/bench](https://github.com/gowave-labs/bench): сценарии k6, запуск обеих панелей в Docker, подготовка данных и построение графиков. Прогоны идут в [GitHub Actions](https://github.com/gowave-labs/bench/actions/workflows/benchmark.yml): workflow собирает Gowave из исходников, скачивает образ Remnawave и сравнивает их на одной виртуальной машине.
 
-У каждого прогона открыты логи, характеристики машины и сырые результаты в артефактах. Цифры на этой странице взяты из [прогона 48479539129](https://github.com/aaaSaZaN/gowave-bench/actions/runs/48479539129). Чтобы проверить их, сделайте форк репозитория и запустите workflow **Benchmark** с профилем `full`.
+У каждого прогона открыты логи, характеристики машины и сырые результаты в артефактах. Цифры на этой странице взяты из [прогона 48479539129](https://github.com/gowave-labs/bench/actions/runs/48479539129). Чтобы проверить их, сделайте форк репозитория и запустите workflow **Benchmark** с профилем `full`.

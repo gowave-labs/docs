@@ -12,8 +12,8 @@ The lightest option: one binary, an SQLite file and a systemd service. No Docker
 ```bash
 mkdir -p /opt/gowave/frontend/dist && cd /opt/gowave
 ARCH=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
-curl -fL -o gowave-server https://github.com/aaaSaZaN/gowave/releases/latest/download/gowave-linux-$ARCH
-curl -fLO https://github.com/aaaSaZaN/gowave/releases/latest/download/gowave-frontend.tar.gz
+curl -fL -o gowave-server https://github.com/gowave-labs/gowave/releases/latest/download/gowave-linux-$ARCH
+curl -fLO https://github.com/gowave-labs/gowave/releases/latest/download/gowave-frontend.tar.gz
 chmod +x gowave-server && tar -xzf gowave-frontend.tar.gz -C frontend/dist
 ```
 

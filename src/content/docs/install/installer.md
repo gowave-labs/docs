@@ -8,7 +8,7 @@ sidebar:
 Нужны сервер на Debian/Ubuntu или RHEL-семействе (`amd64` или `arm64`) и домен, A-запись которого указывает на IP сервера. Панель открывается только по домену через HTTPS, поэтому без домена установщик не продолжит. Если прокси свой, домен может указывать и не на этот сервер.
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh)"
 ```
 
 Для знакомства с Gowave на одном сервере есть [экспериментальная установка с нодой и страницей подписки](#экспериментальная-установка).
@@ -132,7 +132,7 @@ Caddy ставится из официального репозитория (Clo
 Параметры передаются после `_` или как переменные окружения, например для Ansible:
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)" _ --dev
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh)" _ --dev
 ```
 
 | Параметр | Переменная | Что делает |
@@ -146,11 +146,11 @@ sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/mai
 `--update` оставляет установленный канал, если другой не указан, поэтому подходит для cron и Ansible:
 
 ```bash
-curl -fsSL -o /tmp/gowave-install.sh https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh
+curl -fsSL -o /tmp/gowave-install.sh https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh
 sudo bash /tmp/gowave-install.sh --update --lang ru
 ```
 
-Новая установка всё равно требует терминала: ей нужны ответы про домен, прокси и базу. Готовые плейбуки лежат в [gowave-ansible](https://github.com/aaaSaZaN/gowave-ansible).
+Новая установка всё равно требует терминала: ей нужны ответы про домен, прокси и базу. Готовые плейбуки лежат в [gowave-labs/ansible](https://github.com/gowave-labs/ansible).
 
 ## Экспериментальная установка
 
@@ -165,7 +165,7 @@ sudo bash /tmp/gowave-install.sh --update --lang ru
 Запустите установщик с этим флагом в SSH-сессии.
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)" _ --my-next-install-would-be-manual
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh)" _ --my-next-install-would-be-manual
 ```
 
 Этот режим рассчитан на новую установку. Если она прервалась, запустите ту же команду, чтобы продолжить. Флаг несовместим с `--update`.

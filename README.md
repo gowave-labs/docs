@@ -1,6 +1,6 @@
 # Gowave docs
 
-Documentation and landing page for [Gowave](https://github.com/aaaSaZaN/gowave), built with [Astro Starlight](https://starlight.astro.build). Russian is the default locale, English lives under `src/content/docs/en/`.
+Documentation and landing page for [Gowave](https://github.com/gowave-labs/gowave), built with [Astro Starlight](https://starlight.astro.build). Russian is the default locale, English lives under `src/content/docs/en/`.
 
 On entry at `/`, the site uses the first supported browser language (Russian or English) and falls back to Russian. A manual language choice takes precedence on future visits. Direct links to articles and `/en/` keep their language.
 
@@ -33,7 +33,7 @@ Pushing to `main` publishes the site to GitHub Pages (`.github/workflows/deploy.
 
 ## Checking for backend changes
 
-**Check Gowave documentation** compares the docs with `aaaSaZaN/gowave` on `main` daily at 05:17 UTC, on pull requests and on manual runs. The job has read-only access. Run the same check locally with a Gowave checkout.
+**Check Gowave documentation** compares the docs with `gowave-labs/gowave` on `main` daily at 05:17 UTC, on pull requests and on manual runs. The job has read-only access. Run the same check locally with a Gowave checkout.
 
 ```bash
 uv run --python 3.13 scripts/sync_openapi.py --check ../gowave

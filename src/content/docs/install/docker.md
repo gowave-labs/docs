@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-Образ панели публикуется в `ghcr.io/aaasazan/gowave` для `linux/amd64` и `linux/arm64`.
+Образ панели публикуется в `ghcr.io/gowave-labs/gowave` для `linux/amd64` и `linux/arm64`.
 
 ## Docker
 
@@ -65,8 +65,8 @@ docker compose version
 
 ```bash
 mkdir -p /opt/gowave-docker && cd /opt/gowave-docker
-curl -fsSLO https://raw.githubusercontent.com/aaaSaZaN/gowave/main/docker-compose.yml
-curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/.env.docker.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/gowave-labs/gowave/main/docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/.env.docker.example -o .env
 
 # Секреты генерируются автоматически
 sed -i "s/^APP_SECRET=.*/APP_SECRET=$(openssl rand -hex 32)/; s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
@@ -85,7 +85,7 @@ docker compose up -d
 
 | Контейнер | Образ | Порты на хосте |
 | :--- | :--- | :--- |
-| `gowave` | `ghcr.io/aaasazan/gowave:latest`, для dev-канала тег `:dev` | `127.0.0.1:3000` - панель, `127.0.0.1:3001` - метрики |
+| `gowave` | `ghcr.io/gowave-labs/gowave:latest`, для dev-канала тег `:dev` | `127.0.0.1:3000` - панель, `127.0.0.1:3001` - метрики |
 | `gowave-postgres` | `postgres:18` | `127.0.0.1:5432` - для миграций, бэкапов и администрирования |
 
 Образ панели собран на Alpine, внутри только бинарник `/app/gowave` и веб-интерфейс. Контейнер панели закрыт сильнее, чем по умолчанию:

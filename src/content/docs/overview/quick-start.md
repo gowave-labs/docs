@@ -14,10 +14,10 @@ sidebar:
 ## Шаг 1. Панель
 
 ```bash
-sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh)"
 ```
 
-<small>Репозиторий с Ansible-плейбуками: [aaaSaZaN/gowave-ansible](https://github.com/aaaSaZaN/gowave-ansible)</small>
+<small>Репозиторий с Ansible-плейбуками: [gowave-labs/ansible](https://github.com/gowave-labs/ansible)</small>
 
 [Установщик](../../install/installer/) спросит базу данных, канал обновлений, reverse proxy и домен, а потом настроит HTTPS. Для ручной установки используйте [Systemd и SQLite](../../install/systemd/) или [Docker Compose и PostgreSQL](../../install/docker/).
 
@@ -44,7 +44,7 @@ Gowave управляет Xray через профили конфигураци�
 3. Скопируйте готовую команду установки с `SECRET_KEY` и запустите её на сервере ноды от root:
 
 ```bash
-sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave-node/main/install.sh)"
+sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/node/main/install.sh)"
 ```
 
 После запуска службы нода свяжется с панелью, применит профиль и запустит ядро Xray. Статус ноды сменится на «В сети».

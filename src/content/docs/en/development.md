@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Repository: [aaaSaZaN/gowave](https://github.com/aaaSaZaN/gowave).
+Repository: [gowave-labs/gowave](https://github.com/gowave-labs/gowave).
 
 - `backend/` - the Go backend (module `gowave`).
 - `frontend/` - the web interface on Svelte, TypeScript and Vite.
@@ -15,7 +15,7 @@ Repository: [aaaSaZaN/gowave](https://github.com/aaaSaZaN/gowave).
 Use the Bun version from `frontend/package.json` (`packageManager`), the Go version from `backend/go.mod`, and [just](https://just.systems) for build recipes.
 
 ```bash
-git clone https://github.com/aaaSaZaN/gowave.git
+git clone https://github.com/gowave-labs/gowave.git
 cd gowave
 
 # Dependencies and web interface (with precompressed editor assets)

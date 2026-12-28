@@ -5,7 +5,7 @@ sidebar:
   order: 2
 ---
 
-The panel image is published as `ghcr.io/aaasazan/gowave` for `linux/amd64` and `linux/arm64`.
+The panel image is published as `ghcr.io/gowave-labs/gowave` for `linux/amd64` and `linux/arm64`.
 
 ## Docker
 
@@ -65,8 +65,8 @@ docker compose version
 
 ```bash
 mkdir -p /opt/gowave-docker && cd /opt/gowave-docker
-curl -fsSLO https://raw.githubusercontent.com/aaaSaZaN/gowave/main/docker-compose.yml
-curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/.env.docker.example -o .env
+curl -fsSLO https://raw.githubusercontent.com/gowave-labs/gowave/main/docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/.env.docker.example -o .env
 
 # Generate the secrets
 sed -i "s/^APP_SECRET=.*/APP_SECRET=$(openssl rand -hex 32)/; s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=$(openssl rand -hex 24)/" .env
@@ -85,7 +85,7 @@ The project has two containers on the `gowave-network` network:
 
 | Container | Image | Host ports |
 | :--- | :--- | :--- |
-| `gowave` | `ghcr.io/aaasazan/gowave:latest`, tag `:dev` for the dev channel | `127.0.0.1:3000` for the panel, `127.0.0.1:3001` for metrics |
+| `gowave` | `ghcr.io/gowave-labs/gowave:latest`, tag `:dev` for the dev channel | `127.0.0.1:3000` for the panel, `127.0.0.1:3001` for metrics |
 | `gowave-postgres` | `postgres:18` | `127.0.0.1:5432` for migrations, backups and administration |
 
 The panel image is built on Alpine and holds only the `/app/gowave` binary and the web interface. The panel container is locked down more than Docker's defaults:

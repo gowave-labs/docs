@@ -63,7 +63,7 @@ networks:
     external: true
 ```
 
-Start the panel first: `gowave-network` is created by `docker compose up -d` in `/opt/gowave-docker`. If `docker network ls` does not list it, download the current panel [docker-compose.yml](https://raw.githubusercontent.com/aaaSaZaN/gowave/main/docker-compose.yml) (or copy its `networks` sections) and run `docker compose up -d` again.
+Start the panel first: `gowave-network` is created by `docker compose up -d` in `/opt/gowave-docker`. If `docker network ls` does not list it, download the current panel [docker-compose.yml](https://raw.githubusercontent.com/gowave-labs/gowave/main/docker-compose.yml) (or copy its `networks` sections) and run `docker compose up -d` again.
 
 ### Panel under systemd
 

@@ -5,7 +5,7 @@ interface Props {
 
 const { english } = Astro.props;
 const command =
-	'sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave/main/install.sh)"';
+	'sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/gowave/main/install.sh)"';
 // Offer line breaks at path boundaries without changing the command copied from the DOM.
 const segments = command.split(/(?<=\w\/)/);
 const label = english ? 'Copy install command' : 'Скопировать команду установки';

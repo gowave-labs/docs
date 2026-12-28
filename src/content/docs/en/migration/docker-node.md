@@ -8,7 +8,7 @@ sidebar:
 If a node runs in Docker on the `remnawave/node` image, the same installer moves it to [Gowave Node](../../install/node/install/) (as root on the node server):
 
 ```bash
-sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/aaaSaZaN/gowave-node/main/install.sh)"
+sudo sh -c "$(curl -fsSL https://raw.githubusercontent.com/gowave-labs/node/main/install.sh)"
 ```
 
 The installer finds the container and carries its environment (`SECRET_KEY`, `NODE_PORT` and the rest) into the Go node's `.env`, so nothing changes in the panel.
