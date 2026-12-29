@@ -101,7 +101,11 @@ assert(files.has('pagefind/pagefind.js'), 'Search index is missing');
 const homePages = new Set(['index.html', 'en/index.html']);
 const specialRoutes = new Set([...homePages, 'api/index.html']);
 for (const [file, page] of pages) {
-	assert(!page.hasTryLink, `${file}: unexpected external Try Gowave link`);
+	assert.equal(
+		page.hasTryLink,
+		homePages.has(file),
+		`${file}: unexpected external Try Gowave link state`,
+	);
 	// Splash pages (the two home pages and 404) have no article edge-wave backdrop.
 	assert.equal(
 		page.background,
@@ -131,6 +135,7 @@ for (const prefix of ['', 'en/']) {
 		parts: 0,
 		actions: [] as string[],
 		primaryActions: 0,
+		secondaryActions: 0,
 		elements: 0,
 		wavePaths: 0,
 		dots: 0,
@@ -180,10 +185,24 @@ for (const prefix of ['', 'en/']) {
 				intro.commands[intro.commands.length - 1] += chunk.text;
 			},
 		})
-		.on('[data-gowave-intro] .hero-actions a.hero-cta[href]', {
+		.on('[data-gowave-intro] .hero-actions a[href]', {
 			element(element) {
 				intro.actions.push(element.getAttribute('href') ?? '');
-				intro.primaryActions++;
+				const classes = (element.getAttribute('class') ?? '').split(/\s+/);
+				if (classes.includes('hero-cta')) intro.primaryActions++;
+				if (classes.includes('hero-cta-secondary')) {
+					intro.secondaryActions++;
+					assert.equal(
+						element.getAttribute('target'),
+						'_blank',
+						`${prefix}index.html: Try Gowave link should open in a new tab`,
+					);
+					const rel = (element.getAttribute('rel') ?? '').split(/\s+/);
+					assert(
+						rel.includes('noopener') && rel.includes('noreferrer'),
+						`${prefix}index.html: Try Gowave link missing rel="noopener noreferrer"`,
+					);
+				}
 			},
 		})
 		.on('.home-sheet .metric-value', {
@@ -194,6 +213,11 @@ for (const prefix of ['', 'en/']) {
 	await rewriter.transform(new Response(Bun.file(`${directory}/${prefix}index.html`))).text();
 	assert(intro.parts > 1, `${prefix}index.html: missing the Gowave hero logo paths`);
 	assert.equal(intro.primaryActions, 1, `${prefix}index.html: expected one primary hero button`);
+	assert.equal(
+		intro.secondaryActions,
+		1,
+		`${prefix}index.html: expected one secondary hero button`,
+	);
 	// Local budget for both languages, including the static illustrations.
 	assert(
 		intro.elements < 600,
@@ -231,7 +255,7 @@ for (const prefix of ['', 'en/']) {
 		'Anthropic',
 	])
 		assert(intro.brands.includes(label), `Missing ${label} on ${prefix}index.html`);
-	assert.deepEqual(intro.actions, [`${root}overview/quick-start/`]);
+	assert.deepEqual(intro.actions, [`${root}overview/quick-start/`, tryUrl]);
 	const guide = await Bun.file(`src/content/docs/${prefix}overview/quick-start.md`).text();
 	const install = guide.match(/^```bash\n([^\n]+)\n```/m)?.[1];
 	assert(install, 'Missing installation command in the quick start guide');

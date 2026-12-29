@@ -7,7 +7,6 @@ import WaveRibbons from './WaveRibbons.astro';
 const { entry, lang, siteTitleHref } = Astro.locals.starlightRoute;
 const english = lang === 'en';
 const { tagline, actions = [] } = entry.data.hero ?? {};
-const primary = actions[0];
 
 const headline = english ? 'A proxy panel built in Go.' : 'Панель управления прокси на Go.';
 ---
@@ -33,14 +32,25 @@ const headline = english ? 'A proxy panel built in Go.' : 'Панель упра
 				{headline}
 			</h1>
 			<p class="hero-tagline">{tagline}</p>
-			{primary && (
+			{actions.length > 0 && (
 				<div class="hero-actions">
-					<span class="cta-glow">
-						<a href={primary.link} class="hero-cta">
-							{primary.text}
-							<Icon name="right-arrow" />
-						</a>
-					</span>
+					{actions.map(({ link, text, variant, icon, attrs }) => {
+						const { class: className, ...rest } = attrs ?? {};
+						const extraClass = typeof className === 'string' ? className : undefined;
+						return variant === 'primary' ? (
+							<span class="cta-glow">
+								<a href={link} class:list={['hero-cta', extraClass]} {...rest}>
+									{text}
+									{icon?.type === 'icon' && <Icon name={icon.name} />}
+								</a>
+							</span>
+						) : (
+							<a href={link} class:list={['hero-cta-secondary', extraClass]} {...rest}>
+								{text}
+								{icon?.type === 'icon' && <Icon name={icon.name} />}
+							</a>
+						);
+					})}
 				</div>
 			)}
 			<InstallCommand english={english} />
@@ -118,8 +128,10 @@ h1 {
 
 .hero-actions {
 	display: flex;
+	flex-wrap: wrap;
 	justify-content: center;
 	align-items: center;
+	gap: 0.75rem 0.9rem;
 	margin-top: clamp(1.85rem, 3.8vh, 2.65rem);
 }
 
@@ -152,21 +164,27 @@ h1 {
 		transform 220ms var(--gw-ease);
 }
 
-.hero-cta {
+.hero-cta,
+.hero-cta-secondary {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
 	gap: 0.5rem;
 	min-height: 2.85rem;
 	padding: 0.65rem 1.5rem;
+	border: 1px solid transparent;
 	border-radius: 999px;
-	background: var(--gw-cta-bg);
-	color: var(--gw-cta-ink);
 	font-size: var(--gw-text-body);
 	font-weight: 570;
+	line-height: 1.25;
 	letter-spacing: -0.015em;
 	text-decoration: none;
 	white-space: nowrap;
+}
+
+.hero-cta {
+	background: var(--gw-cta-bg);
+	color: var(--gw-cta-ink);
 	transition: transform 200ms var(--gw-ease);
 }
 
@@ -174,6 +192,17 @@ h1 {
 	width: 1.05em;
 	height: 1.05em;
 	transition: transform 200ms var(--gw-ease);
+}
+
+.hero-cta-secondary {
+	border-color: var(--gw-border-strong);
+	background: color-mix(in srgb, var(--gw-bg) 82%, transparent);
+	backdrop-filter: blur(10px);
+	color: var(--gw-heading);
+	transition:
+		transform 200ms var(--gw-ease),
+		border-color 200ms var(--gw-ease),
+		background-color 200ms var(--gw-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -189,9 +218,16 @@ h1 {
 	.cta-glow:hover .hero-cta :global(svg) {
 		transform: translateX(2px);
 	}
+
+	.hero-cta-secondary:hover {
+		transform: translateY(-1px);
+		border-color: color-mix(in srgb, var(--gw-accent) 55%, var(--gw-border-strong));
+		background: color-mix(in srgb, var(--gw-surface) 92%, var(--gw-accent-soft) 8%);
+	}
 }
 
-.hero-cta:active {
+.hero-cta:active,
+.hero-cta-secondary:active {
 	transform: scale(0.98);
 }
 
@@ -211,7 +247,8 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
 	.cta-glow::before,
 	.hero-cta,
-	.hero-cta :global(svg) {
+	.hero-cta :global(svg),
+	.hero-cta-secondary {
 		transition: none;
 	}
 }
