@@ -5,6 +5,8 @@ sidebar:
   order: 4
 ---
 
+For Xray profile variables, see [Go templates and profile snippets](../profile-templates/).
+
 User data can be inserted into host remarks, custom remarks (for expired, disabled and limited users, for an empty host list and for an exceeded HWID limit), `respondWithRemarks` in [response rules](../subscription-rules/), custom response headers and the device limit message.
 
 ```text

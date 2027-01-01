@@ -62,6 +62,8 @@ Group permissions also apply to existing tokens. Select both update operations t
 
 The other extensions require an **administrator session JWT**. An API token receives `403 Forbidden` even with the `*` scope. After [administrator login](../../../api/#Login), send the value of `response.accessToken` in the `Authorization: Bearer <token>` header for the following operations.
 
+- Manage [profile templates](../../../api/#GetProfileTemplateCatalog) and [variable sets](../../../api/#ListProfileVariables) through `/api/profile-templates` and `/api/profile-variables`.
+- [Preview the change](../../../api/#PreviewProfileChange) before saving. Send the same draft with `response.token` to [apply it](../../../api/#ApplyProfileChange). If `response.operation` is nonempty, use it to [check each node](../../../api/#GetProfileOperation).
 - `GET /api/system/updates/check`, `POST /api/system/updates/apply` and `GET /api/system/updates/status` - [panel updates](../../install/updating/) on systemd and their progress;
 - `POST /api/system/actions/restore` - restore from a backup.
 

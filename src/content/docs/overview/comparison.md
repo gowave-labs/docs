@@ -62,6 +62,8 @@ Gowave заменяет бэкенд Remnawave и держит его API. Ра�
 
 Остальные расширения требуют **JWT сессии администратора**. Даже с правом `*` API-токен получит `403 Forbidden`. После [входа в панель](../../api/#Login) передайте значение `response.accessToken` в заголовке `Authorization: Bearer <token>` для следующих операций.
 
+- [Шаблоны профилей](../../api/#GetProfileTemplateCatalog) и [наборы переменных](../../api/#ListProfileVariables) доступны через `/api/profile-templates` и `/api/profile-variables`.
+- Перед записью [проверьте изменения](../../api/#PreviewProfileChange). Передайте `response.token` вместе с теми же данными в [запросе на применение](../../api/#ApplyProfileChange). Если `response.operation` не пуст, по нему можно [проверить результат на каждой ноде](../../api/#GetProfileOperation).
 - `GET /api/system/updates/check`, `POST /api/system/updates/apply` и `GET /api/system/updates/status` - [обновление панели](../../install/updating/) на systemd и его ход;
 - `POST /api/system/actions/restore` - восстановление из бэкапа.
 

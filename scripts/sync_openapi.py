@@ -208,6 +208,17 @@ def backend_snapshot():
                 and path != "/api/node-ssh/ws"
             ):
                 public.add(endpoint)
+        # RegisterTemplates shares handlers between two prefixes. The catalog
+        # inside the variables branch belongs only to that prefix.
+        if file == backend / "internal/configprofiles/templates.go":
+            prefixes = []
+            for line in code.splitlines():
+                if assignment := re.search(r'path :?= "(/api/[^"]+)"', line):
+                    prefixes.append(assignment[1])
+                if call := re.search(r'r\.(\w+)\(path(?:\s*\+\s*"([^"]+)")?,', line):
+                    method, suffix = call.groups()
+                    for prefix in prefixes[-1:] if "h.catalog" in line else prefixes:
+                        routes.add(route(method, prefix + (suffix or "")))
         for call in re.findall(
             r"\b(?:os\.Getenv|os\.LookupEnv|envBool|envList|telegramTarget)\(([^)]*)\)",
             code,

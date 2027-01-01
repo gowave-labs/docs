@@ -66867,6 +66867,481 @@ paths:
               required:
               - username
               - expireAt
+  /api/profile-templates:
+    get:
+      operationId: GetProfileTemplateCatalog
+      summary: Get the profile template catalog
+      description: Lists templates, variable sets and profile bindings. Use the revision of the item you
+        want to change. Fetch source text separately.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      responses:
+        '200':
+          description: Get the profile template catalog
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - response
+                properties:
+                  response:
+                    $ref: '#/components/schemas/GowaveProfileCatalog'
+        '500':
+          description: Could not load the catalog.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+    post:
+      operationId: CreateProfileTemplate
+      summary: Create a profile template
+      description: First call `POST /api/profile-templates/preview` with kind `template`. Send the same
+        name and source with the preview token. Omit uuid. The route sets kind automatically. If destructive
+        is true, review removals and send confirmRemoval set to true.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: '#/components/schemas/GowaveProfileSourceWrite'
+              - not:
+                  required:
+                  - uuid
+      responses:
+        '200':
+          description: Create a profile template
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - response
+                properties:
+                  response:
+                    $ref: '#/components/schemas/GowaveProfilePlan'
+        '400':
+          description: Invalid draft or missing confirmation for inbound removal.
+        '409':
+          description: The revision or preview is stale. Reload the catalog and preview again.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+    patch:
+      operationId: UpdateProfileTemplate
+      summary: Update a profile template
+      description: First call `POST /api/profile-templates/preview` with kind `template`. Send the same
+        name and source with the preview token. Include uuid and revision in the body. The route sets
+        kind automatically. If destructive is true, review removals and send confirmRemoval set to true.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: '#/components/schemas/GowaveProfileSourceWrite'
+              - type: object
+                required:
+                - uuid
+                - revision
+                properties:
+                  uuid:
+                    type: string
+                    format: uuid
+                  revision:
+                    type: string
+      responses:
+        '200':
+          description: Update a profile template
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - response
+                properties:
+                  response:
+                    $ref: '#/components/schemas/GowaveProfilePlan'
+        '400':
+          description: Invalid draft or missing confirmation for inbound removal.
+        '409':
+          description: The revision or preview is stale. Reload the catalog and preview again.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+  /api/profile-variables:
+    get:
+      operationId: ListProfileVariables
+      summary: List profile variable sets
+      description: Returns names, UUIDs and revisions without variable values.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      responses:
+        '200':
+          description: List profile variable sets
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - response
+                properties:
+                  response:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/GowaveProfileSourceInfo'
+        '500':
+          description: Could not load the catalog.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+    post:
+      operationId: CreateProfileVariables
+      summary: Create a profile variable set
+      description: First call `POST /api/profile-templates/preview` with kind `variables`. Send the same
+        name and source with the preview token. Omit uuid. The route sets kind automatically. If destructive
+        is true, review removals and send confirmRemoval set to true.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: '#/components/schemas/GowaveProfileSourceWrite'
+              - not:
+                  required:
+                  - uuid
+      responses:
+        '200':
+          description: Create a profile variable set
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - response
+                properties:
+                  response:
+                    $ref: '#/components/schemas/GowaveProfilePlan'
+        '400':
+          description: Invalid draft or missing confirmation for inbound removal.
+        '409':
+          description: The revision or preview is stale. Reload the catalog and preview again.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+    patch:
+      operationId: UpdateProfileVariables
+      summary: Update a profile variable set
+      description: First call `POST /api/profile-templates/preview` with kind `variables`. Send the same
+        name and source with the preview token. Include uuid and revision in the body. The route sets
+        kind automatically. If destructive is true, review removals and send confirmRemoval set to true.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: '#/components/schemas/GowaveProfileSourceWrite'
+              - type: object
+                required:
+                - uuid
+                - revision
+                properties:
+                  uuid:
+                    type: string
+                    format: uuid
+                  revision:
+                    type: string
+      responses:
+        '200':
+          description: Update a profile variable set
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - response
+                properties:
+                  response:
+                    $ref: '#/components/schemas/GowaveProfilePlan'
+        '400':
+          description: Invalid draft or missing confirmation for inbound removal.
+        '409':
+          description: The revision or preview is stale. Reload the catalog and preview again.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+  /api/profile-templates/preview:
+    post:
+      operationId: PreviewProfileChange
+      summary: Preview a profile change
+      description: Use kind `template` or `variables` with name and source. For a new `profile`, send
+        name, templateUuid and optionally variablesUuid. For an edit, include uuid and revision. To detach
+        a profile, omit both links. Review affected profiles, inbound tags, hosts, squads and nodes before
+        saving. This request writes nothing.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GowaveProfileDraft'
+      responses:
+        '200':
+          description: Preview a profile change
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - response
+                properties:
+                  response:
+                    $ref: '#/components/schemas/GowaveProfilePlan'
+        '400':
+          description: Invalid draft or rendering failed.
+        '409':
+          description: Reload the current revision and preview again.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+  /api/profile-templates/apply:
+    post:
+      operationId: ApplyProfileChange
+      summary: Apply a previewed profile change
+      description: Resend the same draft with `token` from the preview. If `destructive` is true, review
+        the removed inbounds and set `confirmRemoval` to true. A successful response confirms the panel
+        saved the change. Poll the operation when `response.operation` is nonempty.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              allOf:
+              - $ref: '#/components/schemas/GowaveProfileDraft'
+              - $ref: '#/components/schemas/GowaveProfileConfirmation'
+      responses:
+        '200':
+          description: Apply a previewed profile change
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - response
+                properties:
+                  response:
+                    $ref: '#/components/schemas/GowaveProfilePlan'
+        '400':
+          description: Invalid draft or missing confirmation for inbound removal.
+        '409':
+          description: The revision or preview is stale. Reload the catalog and preview again.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+  /api/profile-templates/operations/{uuid}:
+    get:
+      operationId: GetProfileOperation
+      summary: Check profile deployment by node
+      description: Use the operation UUID returned after saving. Each result identifies a node. An empty
+        list means no matching jobs were found.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      parameters:
+      - name: uuid
+        required: true
+        schema:
+          type: string
+          format: uuid
+        in: path
+      responses:
+        '200':
+          description: Check profile deployment by node
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - response
+                properties:
+                  response:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                      - uuid
+                      - state
+                      - error
+                      properties:
+                        uuid:
+                          type: string
+                          format: uuid
+                        state:
+                          type: string
+                          enum:
+                          - pending
+                          - running
+                          - completed
+                          - failed
+                        error:
+                          type: string
+        '500':
+          description: Could not read job status.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+  /api/profile-templates/{uuid}:
+    get:
+      operationId: GetProfileTemplate
+      summary: Get a profile template
+      description: Returns the source text and revision. Treat source contents as sensitive.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      parameters:
+      - name: uuid
+        required: true
+        schema:
+          type: string
+          format: uuid
+        in: path
+      responses:
+        '200':
+          description: Get a profile template
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - response
+                properties:
+                  response:
+                    $ref: '#/components/schemas/GowaveProfileSource'
+        '404':
+          description: Source not found.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+    delete:
+      operationId: DeleteProfileTemplate
+      summary: Delete a profile template
+      description: Pass the current revision in the query string. Unlink all profiles first.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      parameters:
+      - name: uuid
+        required: true
+        schema:
+          type: string
+          format: uuid
+        in: path
+      - name: revision
+        required: true
+        schema:
+          type: string
+        in: query
+      responses:
+        '204':
+          description: Deleted. No response body.
+        '409':
+          description: Source missing, revision changed or still linked to a profile.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+  /api/profile-variables/{uuid}:
+    get:
+      operationId: GetProfileVariables
+      summary: Get a profile variable set
+      description: Returns the source text and revision. Treat source contents as sensitive.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      parameters:
+      - name: uuid
+        required: true
+        schema:
+          type: string
+          format: uuid
+        in: path
+      responses:
+        '200':
+          description: Get a profile variable set
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - response
+                properties:
+                  response:
+                    $ref: '#/components/schemas/GowaveProfileSource'
+        '404':
+          description: Source not found.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
+    delete:
+      operationId: DeleteProfileVariables
+      summary: Delete a profile variable set
+      description: Pass the current revision in the query string. Unlink all profiles first.
+      tags:
+      - gowave
+      security:
+      - adminBearerAuth: []
+      parameters:
+      - name: uuid
+        required: true
+        schema:
+          type: string
+          format: uuid
+        in: path
+      - name: revision
+        required: true
+        schema:
+          type: string
+        in: query
+      responses:
+        '204':
+          description: Deleted. No response body.
+        '409':
+          description: Source missing, revision changed or still linked to a profile.
+        '403':
+          description: Requires an administrator session JWT. The panel rejects API tokens even with the
+            `*` scope.
   /api/sub/{shortUuid}:
     get:
       operationId: GetSubscription
@@ -67520,6 +67995,252 @@ components:
       description: Send `rw, <ticket>, <admin JWT>` with a one-time SSH ticket and an administrator session
         JWT.
   schemas:
+    GowaveProfileSourceInfo:
+      type: object
+      required:
+      - uuid
+      - name
+      - revision
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        name:
+          type: string
+        revision:
+          type: string
+          description: Use the current revision when editing or deleting this source.
+    GowaveProfileSource:
+      type: object
+      required:
+      - uuid
+      - name
+      - revision
+      - source
+      properties:
+        uuid:
+          type: string
+          format: uuid
+        name:
+          type: string
+        revision:
+          type: string
+          description: Use the current revision when editing or deleting this source.
+        source:
+          type: string
+          description: Go template text or a JSON object encoded as a string.
+    GowaveProfileCatalog:
+      type: object
+      required:
+      - templates
+      - variables
+      - profiles
+      properties:
+        templates:
+          type: array
+          items:
+            $ref: '#/components/schemas/GowaveProfileSourceInfo'
+        variables:
+          type: array
+          items:
+            $ref: '#/components/schemas/GowaveProfileSourceInfo'
+        profiles:
+          type: array
+          items:
+            type: object
+            required:
+            - uuid
+            - name
+            - revision
+            - templateUuid
+            - variablesUuid
+            properties:
+              uuid:
+                type: string
+                format: uuid
+              name:
+                type: string
+              revision:
+                type: string
+              templateUuid:
+                type:
+                - string
+                - 'null'
+                format: uuid
+              variablesUuid:
+                type:
+                - string
+                - 'null'
+                format: uuid
+    GowaveProfileDraft:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum:
+          - template
+          - variables
+          - profile
+        uuid:
+          type: string
+          format: uuid
+        revision:
+          type: string
+          description: Required with uuid. Copy the revision from the catalog.
+        name:
+          type: string
+        source:
+          type: string
+          description: Go template text for template, or a JSON object encoded as a string for variables.
+        templateUuid:
+          type: string
+          description: Omit to detach an existing profile and keep its current config.
+        variablesUuid:
+          type: string
+          description: Optional variable set. Requires templateUuid.
+      required:
+      - kind
+      oneOf:
+      - properties:
+          kind:
+            enum:
+            - template
+            - variables
+          name:
+            type: string
+            minLength: 1
+            maxLength: 64
+        required:
+        - name
+        - source
+      - properties:
+          kind:
+            const: profile
+        anyOf:
+        - required:
+          - uuid
+        - required:
+          - name
+          - templateUuid
+          properties:
+            name:
+              type: string
+              pattern: ^[A-Za-z0-9_ -]{2,30}$
+      dependentRequired:
+        uuid:
+        - revision
+    GowaveProfileConfirmation:
+      type: object
+      required:
+      - token
+      properties:
+        token:
+          type: string
+          description: Copy response.token from the preview of this exact draft.
+        confirmRemoval:
+          type: boolean
+          description: Set to true only after reviewing inbound removals when destructive is true.
+    GowaveProfileSourceWrite:
+      allOf:
+      - $ref: '#/components/schemas/GowaveProfileConfirmation'
+      - type: object
+        required:
+        - name
+        - source
+        properties:
+          name:
+            type: string
+            minLength: 1
+            maxLength: 64
+          source:
+            type: string
+            description: Go template text for template, or a JSON object encoded as a string for variables.
+    GowaveProfileChange:
+      type: object
+      required:
+      - uuid
+      - name
+      - before
+      - config
+      - computed
+      - changed
+      - nodes
+      - removed
+      - hosts
+      - squads
+      properties:
+        uuid:
+          type: string
+        name:
+          type: string
+        before:
+          type: object
+          description: Current profile JSON.
+        config:
+          type: object
+          description: Proposed profile JSON.
+        computed:
+          type: object
+          description: Proposed configuration after snippet expansion.
+        changed:
+          type: boolean
+        nodes:
+          type: array
+          items:
+            type: object
+            required:
+            - uuid
+            - name
+            - disabled
+            - selected
+            properties:
+              uuid:
+                type: string
+                format: uuid
+              name:
+                type: string
+              disabled:
+                type: boolean
+              selected:
+                type: boolean
+        removed:
+          type: array
+          items:
+            type: string
+            description: Removed inbound tag.
+        hosts:
+          type: array
+          items:
+            type: string
+            description: Affected host remark.
+        squads:
+          type: array
+          items:
+            type: string
+            description: Affected internal squad name.
+    GowaveProfilePlan:
+      type: object
+      required:
+      - uuid
+      - token
+      - operation
+      - destructive
+      - profiles
+      properties:
+        uuid:
+          type: string
+          description: Source or profile UUID. Empty when previewing creation.
+        token:
+          type: string
+        operation:
+          type: string
+          description: Operation UUID. Empty during preview or when no node jobs were queued.
+        destructive:
+          type: boolean
+        profiles:
+          type: array
+          items:
+            $ref: '#/components/schemas/GowaveProfileChange'
     GowaveNodeRelease:
       type: object
       properties:
@@ -67548,5 +68269,6 @@ components:
 tags:
 - name: gowave
   x-displayName: Gowave extensions
-  description: Node operations accept panel API tokens with the scopes listed on each endpoint. Panel
-    updates and backup restoration require an administrator session JWT, even for tokens with `*`.
+  description: Node operations accept panel API tokens with the scopes listed on each endpoint. Profile
+    templates, variable sets, panel updates and backup restoration require an administrator session JWT,
+    even for tokens with `*`.

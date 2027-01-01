@@ -26,6 +26,13 @@ describe('API reference', () => {
 		expect(document.paths['/api/system/health'].get.security).toEqual([]);
 		expect(document.paths['/api/sub/{shortUuid}/info'].get.security).toEqual([]);
 		expect(document.paths['/api/node-ssh/ws'].get.security).toEqual([{ sshSession: [] }]);
+		const profileOperations = extensions.filter((op) =>
+			/^\/api\/profile-(templates|variables)(\/|$)/.test(op.path),
+		);
+		expect(profileOperations).toHaveLength(13);
+		for (const op of profileOperations) {
+			expect(op.security).toEqual([{ adminBearerAuth: [] }]);
+		}
 		const restricted = operations.filter((op) => matchesSearch(op.searchText, 'admin only'));
 		expect(restricted).toEqual(operations.filter((op) => op.adminOnly));
 		expect(restricted.map((op) => op.id)).toEqual(
@@ -44,7 +51,7 @@ describe('API reference', () => {
 	test('renders every contract operation exactly once, including Gowave extensions', () => {
 		const groups = groupOperations(document);
 		const operations = groups.flatMap((group) => group.operations);
-		expect(operations).toHaveLength(229);
+		expect(operations).toHaveLength(242);
 		expect(new Set(operations.map((operation) => operation.id)).size).toBe(operations.length);
 		expect(groups[0]?.name).toBe('gowave');
 		expect(operations.find((operation) => operation.operationId === 'Login')?.requestBody).toEqual(

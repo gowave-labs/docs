@@ -1,5 +1,5 @@
 {
-  "base": "d45f9af329e22bd08686f9413454973a4017d25f",
+  "base": "f38002375d75182837a308d6ba8dd114ba15233b",
   "environment": [
     "APP_HOST",
     "APP_PORT",
@@ -149,13 +149,13 @@
   ],
   "access": {
     "contracts/scopes.json": "ae7050c3208653bd9629388a44f7a78840c9273dead2aa29c8057041b9a8daa2",
-    "contracts/registry.go": "e354007b8b5fa6a886f8d8511068970f892782f813f3edb2f28766c3485fdf0b",
+    "contracts/registry.go": "a0aba446103099ec65ca60505295c2658fe5878f0f220a3a66e53debcaa3bd83",
     "middleware/auth.go": "d34148966584073dfd35a9554fec8989d6cbf555694d1faf9e254bd38cd74cba"
   },
   "installers": {
-    "install.sh": "ada7512e1b90fbee16085db1c081f9e7d8aff0993f89fa427c90a0faee274355",
-    "install-extended.sh": "fb6a7c3157f51663c3a12ac2f156d42831bd7389db8292a47cefb8363ede88d0",
-    "scripts/migrate-node.sh": "510cf81a055a7749fe361e89b0aa3a656c6e7601e6a9ebe6ed7b75a05255e501",
+    "install.sh": "f74afac12b30498357572504f7849eb71ae3ea2aee23f1deb30a27a8ee831c79",
+    "install-extended.sh": "b5994eade66eb59253a5b07cac5d1b1cbba9f76b12c8b68b715e751740de5c93",
+    "scripts/migrate-node.sh": "34167fe7a090e85bc841d862589807328d633f77c0499a3c9f843ddab0bd1cba",
     "backend/internal/serviceunit/install.sh": "1c53835689fecfcbe9f30abc6940f6cb27459eeec5ad19a362236657186e98b4"
   }
 }

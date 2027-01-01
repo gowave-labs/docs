@@ -23,8 +23,8 @@ That is why routing in the template points at the `proxy` tag:
 {
   "routing": {
     "rules": [
-      { "type": "field", "domain": ["geosite:private"], "outboundTag": "direct" },
-      { "type": "field", "network": "tcp,udp", "outboundTag": "proxy" }
+      { "domain": ["geosite:private"], "outboundTag": "direct" },
+      { "network": "tcp,udp", "outboundTag": "proxy" }
     ]
   },
   "outbounds": [
@@ -52,7 +52,7 @@ With a `remnawave` object in the template, the panel builds the config different
   },
   "routing": {
     "balancers": [{ "tag": "auto", "selector": ["proxy", "backup"], "strategy": { "type": "leastPing" } }],
-    "rules": [{ "type": "field", "network": "tcp,udp", "balancerTag": "auto" }]
+    "rules": [{ "network": "tcp,udp", "balancerTag": "auto" }]
   },
   "observatory": { "subjectSelector": ["proxy", "backup"], "probeUrl": "https://www.gstatic.com/generate_204" },
   "outbounds": [{ "tag": "direct", "protocol": "freedom" }]

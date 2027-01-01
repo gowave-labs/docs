@@ -99,6 +99,7 @@ export default defineConfig({
 					label: 'Возможности',
 					translations: { en: 'Features' },
 					items: [
+						'features/profile-templates',
 						'features/subscription-rules',
 						'features/templates',
 						'features/template-variables',
