@@ -16,10 +16,10 @@
 		"check:build": "bun scripts/check-build.ts"
 	},
 	"dependencies": {
-		"@astrojs/starlight": "0.43.2",
-		"@fontsource-variable/geist": "5.3.1",
-		"@fontsource-variable/geist-mono": "5.3.1",
-		"astro": "7.5.2"
+		"@astrojs/starlight": "0.43.4",
+		"@fontsource-variable/geist": "6.0.1",
+		"@fontsource-variable/geist-mono": "6.0.1",
+		"astro": "7.5.4"
 	},
 	"packageManager": "bun@1.4.2",
 	"engines": {
@@ -28,8 +28,8 @@
 	},
 	"devDependencies": {
 		"@astrojs/check": "0.9.12",
-		"@biomejs/biome": "2.6.10",
-		"@types/bun": "1.4.5",
+		"@biomejs/biome": "2.6.12",
+		"@types/bun": "1.5.0",
 		"typescript": "6.0.3"
 	}
 }
